@@ -1117,6 +1117,17 @@ var Core = {
     }
     return attempt(0);
   },
+  neteaseLyric: function(song){
+    var id = song && String(song.hash || '');
+    if (!id || !/^\d+$/.test(id)) return Promise.resolve([]);
+    var url = 'https://music.163.com/api/song/lyric?id=' + encodeURIComponent(id) + '&lv=-1&kv=-1&tv=-1';
+    function pick(d){ try { return Core.parseLrc((d && d.lrc && d.lrc.lyric) || ''); } catch(e){ return []; } }
+    function viaFetch(){ return fetch(url).then(function(r){ return r.json(); }).then(pick).catch(function(){ return []; }); }
+    if (Core.hasFm()){
+      return Core.fmJson(url).then(function(d){ var lines = pick(d); return lines.length ? lines : viaFetch(); }).catch(function(){ return viaFetch(); });
+    }
+    return viaFetch();
+  },
   xinghaiSrc: function(source, id, level, retried){
     var qmap = {standard:'128k', exhigh:'320k', lossless:'flac'};
     var q = qmap[level] || '320k';
@@ -1299,22 +1310,26 @@ var Core = {
     function dUrlFor(c){
       return 'https://lyrics.kugou.com/download?ver=1&client=mobi&id=' + encodeURIComponent(c.id) + '&accesskey=' + encodeURIComponent(c.accesskey || '') + '&fmt=lrc&charset=utf8';
     }
+    function fetchTry(cands, i){
+      if (!cands || i >= cands.length || i >= 3) return Promise.resolve([]);
+      return fetch(dUrlFor(cands[i])).then(function(r){ return r.text(); }).then(function(t){
+        var lines = Core.parseLrc(t);
+        return lines.length ? lines : fetchTry(cands, i + 1);
+      }).catch(function(){ return fetchTry(cands, i + 1); });
+    }
     function fetchLines(){
-      return fetch(sUrlFor()).then(function(r){ return r.json(); }).then(function(j){
-        var cands = j && j.candidates;
-        if (!cands || !cands.length) return [];
-        var c = cands[0];
-        return fetch(dUrlFor(c)).then(function(r){ return r.text(); }).then(function(t){ return Core.parseLrc(t); });
-      }).catch(function(){ return []; });
+      return fetch(sUrlFor()).then(function(r){ return r.json(); }).then(function(j){ return fetchTry(j && j.candidates, 0); }).catch(function(){ return []; });
+    }
+    function bridgeTry(cands, i){
+      if (!cands || i >= cands.length || i >= 3) return Promise.resolve([]);
+      return Core.fmReq(dUrlFor(cands[i])).then(function(t){
+        var lines = Core.parseLrc(t || '');
+        return lines.length ? lines : bridgeTry(cands, i + 1);
+      }).catch(function(){ return bridgeTry(cands, i + 1); });
     }
     function bridgeLines(){
       if (!Core.hasFm()) return Promise.resolve([]);
-      return Core.fmJson(sUrlFor()).then(function(j){
-        var cands = j && j.candidates;
-        if (!cands || !cands.length) return [];
-        var c = cands[0];
-        return Core.fmReq(dUrlFor(c)).then(function(t){ return Core.parseLrc(t || ''); });
-      }).catch(function(){ return []; });
+      return Core.fmJson(sUrlFor()).then(function(j){ return bridgeTry(j && j.candidates, 0); }).catch(function(){ return []; });
     }
     return bridgeLines().then(function(lines){
       return lines && lines.length ? lines : fetchLines();
@@ -1322,9 +1337,45 @@ var Core = {
   },
   lyric: function(song){
     if (!song.lrcUrl) return Promise.resolve([]);
-    return fetch(song.lrcUrl).then(function(r){ return r.text(); }).then(function(t){ return Core.parseLrc(t); }).catch(function(){ return []; });
+    var url = song.lrcUrl;
+    function viaFetch(){ return fetch(url).then(function(r){ return r.text(); }).then(function(t){ return Core.parseLrc(t); }).catch(function(){ return []; }); }
+    if (Core.hasFm()){
+      return Core.fmReq(url).then(function(t){ var lines = Core.parseLrc(t || ''); return lines.length ? lines : viaFetch(); }).catch(function(){ return viaFetch(); });
+    }
+    return viaFetch();
+  },
+  decodeB64Utf8: function(s){
+    try {
+      var bin = atob(String(s).replace(/\s/g, ''));
+      var bytes = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      if (typeof TextDecoder !== 'undefined') return new TextDecoder('utf-8').decode(bytes);
+      var out = '';
+      for (var j = 0; j < bytes.length; j++) out += String.fromCharCode(bytes[j]);
+      return decodeURIComponent(escape(out));
+    } catch(e){ return ''; }
+  },
+  unwrapLyricText: function(t){
+    if (t == null) return '';
+    var s = String(t);
+    var tr = s.replace(/^\uFEFF/, '').replace(/^\s+/, '');
+    if (tr.charAt(0) === '{'){
+      try {
+        var j = JSON.parse(tr);
+        var cand = [j.content, j.lyric, j.lrc, j.text, j.data && j.data.content, j.data && j.data.lyric, j.data && j.data.lrc, j.lrc && j.lrc.lyric];
+        for (var i = 0; i < cand.length; i++){
+          if (typeof cand[i] === 'string' && cand[i]) return Core.unwrapLyricText(cand[i]);
+        }
+      } catch(e){}
+    }
+    if (!/\[\d+:\d/.test(s) && /^[A-Za-z0-9+/=\s]+$/.test(tr) && tr.length > 40){
+      var dec = Core.decodeB64Utf8(tr);
+      if (dec && /\[\d+:\d/.test(dec)) return dec;
+    }
+    return s;
   },
   parseLrc: function(text){
+    text = Core.unwrapLyricText(text);
     var lines = [], re = /\[(\d+):(\d+(?:\.\d+)?)\](.*)/g, m;
     while ((m = re.exec(text || '')) !== null) {
       var t = parseInt(m[1],10)*60 + parseFloat(m[2]);
@@ -2184,8 +2235,9 @@ if (typeof document !== 'undefined' && document.getElementById('au')) (function(
     var box = $('lrcbox'); box.innerHTML = '<div class="lline">歌词加载中…</div>';
     var p;
     if (song.source === 'migu') p = Core.miguLyric(song).then(function(lines){ return lines && lines.length ? lines : Core.lyricBySearch(song); });
-    else if (song.lrcUrl) p = Core.lyric(song);
-    else if (song.source === 'qq') p = Core.qqMeta(song).then(function(){ return song.lrcUrl ? Core.lyric(song) : Core.lyricBySearch(song); }).catch(function(){ return Core.lyricBySearch(song); });
+    else if (song.source === 'netease') p = Core.neteaseLyric(song).then(function(lines){ return lines && lines.length ? lines : Core.lyricBySearch(song); });
+    else if (song.lrcUrl) p = Core.lyric(song).then(function(lines){ return lines && lines.length ? lines : Core.lyricBySearch(song); });
+    else if (song.source === 'qq') p = Core.qqMeta(song).then(function(){ return song.lrcUrl ? Core.lyric(song) : Core.lyricBySearch(song); }).then(function(lines){ return lines && lines.length ? lines : Core.lyricBySearch(song); }).catch(function(){ return Core.lyricBySearch(song); });
     else p = Core.lyricBySearch(song);
     p.then(function(lines){
       if (curSong() !== song) return;
