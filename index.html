@@ -349,7 +349,7 @@ var Core = {
     if (!u) return u;
     if (u.indexOf('http://') === 0) {
       var rest = u.slice(7), host = rest.split('/')[0];
-      var ok = host === 'kugou.com' || host.slice(-10) === '.kugou.com' || host.slice(-15) === '.music.126.net' || host.slice(-9) === '.kuwo.cn' || host === 'music.126.net' || host === 'y.gtimg.cn' || host.slice(-9) === '.gtimg.cn' || host === 'qpic.y.qq.com' || host.slice(-14) === '.qpic.y.qq.com' || host === 'qpic.cn' || host.slice(-8) === '.qpic.cn';
+      var ok = host === 'kugou.com' || host.slice(-10) === '.kugou.com' || host.slice(-13) === 'music.126.net' || host.slice(-9) === '.kuwo.cn' || host === 'music.126.net' || host === 'y.gtimg.cn' || host.slice(-9) === '.gtimg.cn' || host === 'qpic.y.qq.com' || host.slice(-14) === '.qpic.y.qq.com' || host === 'qpic.cn' || host.slice(-8) === '.qpic.cn';
       if (ok) return 'https://' + rest;
     }
     return u;
@@ -396,6 +396,49 @@ var Core = {
       sc.onerror = function(){ cleanup(); resolve(null); };
       document.head.appendChild(sc);
     });
+  },
+  hasFm: function(){
+    try { return typeof window !== 'undefined' && !!window.fm && typeof window.fm.req === 'function'; } catch(e){ return false; }
+  },
+  fmReq: function(url, opts){
+    // Feature-detected native bridge (AVBox fm.req). Display data only, never playback.
+    // Absent on plain browsers/desktop: resolves null so callers fall back honestly.
+    try {
+      if (!Core.hasFm()) return Promise.resolve(null);
+      var o = {method:(opts && opts.method) || 'GET', headers:(opts && opts.headers) || {}, timeout:(opts && opts.timeout) || 15000, responseType:'text'};
+      if (opts && opts.body != null) o.body = opts.body;
+      return Promise.resolve(window.fm.req(url, o)).then(function(x){
+        if (x == null) return null;
+        if (typeof x === 'string') return x;
+        if (typeof x === 'object'){
+          if (x.data != null) return (typeof x.data === 'string') ? x.data : JSON.stringify(x.data);
+          if (x.text != null) return String(x.text);
+          if (x.body != null) return String(x.body);
+          try { return JSON.stringify(x); } catch(e){ return String(x); }
+        }
+        return String(x);
+      }).catch(function(){ return null; });
+    } catch(e){ return Promise.resolve(null); }
+  },
+  fmJson: function(url, opts){
+    return Core.fmReq(url, opts).then(function(txt){
+      if (!txt) return null;
+      try { return JSON.parse(txt); } catch(e){
+        var i = txt.indexOf('('), j = txt.lastIndexOf(')');
+        if (i >= 0 && j > i){ try { return JSON.parse(txt.slice(i + 1, j)); } catch(e2){} }
+        return null;
+      }
+    });
+  },
+  kugouFetchJson: function(baseUrl){
+    // Prefer native bridge when present; fall back to the verified JSONP path (no bridge in plain browsers).
+    if (Core.hasFm()){
+      return Core.fmJson(baseUrl).then(function(d){
+        if (d && typeof d === 'object' && Object.keys(d).length) return d;
+        return Core.jsonp(baseUrl + '&format=jsonp');
+      });
+    }
+    return Core.jsonp(baseUrl + '&format=jsonp');
   },
   musicu: function(module, method, param, reqKey){
     reqKey = reqKey || 'req_0';
@@ -604,8 +647,8 @@ var Core = {
     return out;
   },
   kugouRankDetail: function(id, num){
-    var url = 'https://mobileservice.kugou.com/api/v3/rank/song?rankid=' + encodeURIComponent(id) + '&version=9108&plat=0&page=1&pagesize=' + (num || 60) + '&format=jsonp';
-    return Core.jsonp(url).then(function(d){ var songs = Core.parseKugouRankSongs(d); if (!songs.length) throw new Error('kugou rank empty'); return songs; });
+    var url = 'https://mobileservice.kugou.com/api/v3/rank/song?rankid=' + encodeURIComponent(id) + '&version=9108&plat=0&page=1&pagesize=' + (num || 60);
+    return Core.kugouFetchJson(url).then(function(d){ var songs = Core.parseKugouRankSongs(d); if (!songs.length) throw new Error('kugou rank empty'); return songs; });
   },
   parseKugouOverview: function(data){
     var out = [], seen = {};
@@ -622,8 +665,8 @@ var Core = {
     return out.filter(function(x){ return x.id && x.name; });
   },
   kugouOverview: function(){
-    var url = 'https://mobileservice.kugou.com/api/v5/rank/list?version=9108&plat=0&showtype=2&parentid=0&apiver=6&area_code=1&withsong=1&format=jsonp';
-    return Core.jsonp(url).then(function(d){ return Core.parseKugouOverview(d); });
+    var url = 'https://mobileservice.kugou.com/api/v5/rank/list?version=9108&plat=0&showtype=2&parentid=0&apiver=6&area_code=1&withsong=1';
+    return Core.kugouFetchJson(url).then(function(d){ return Core.parseKugouOverview(d); });
   },
   parseKugouPlaylists: function(data){
     var out = [];
@@ -639,8 +682,8 @@ var Core = {
     return out.filter(function(x){ return x.id && x.name; });
   },
   kugouPlaylistSearch: function(kw){
-    var url = 'https://mobileservice.kugou.com/api/v3/search/special?format=jsonp&keyword=' + encodeURIComponent(kw) + '&page=1&pagesize=30';
-    return Core.jsonp(url).then(function(d){ return Core.parseKugouPlaylists(d); });
+    var url = 'https://mobileservice.kugou.com/api/v3/search/special?keyword=' + encodeURIComponent(kw) + '&page=1&pagesize=30';
+    return Core.kugouFetchJson(url).then(function(d){ return Core.parseKugouPlaylists(d); });
   },
   parseKugouPlaylistInfo: function(data){
     try {
@@ -650,9 +693,85 @@ var Core = {
     } catch(e){ return {name:'', cover:'', pic:'', intro:'', songs:[]}; }
   },
   kugouPlaylistInfo: function(id){
-    var url = 'https://mobileservice.kugou.com/api/v5/special/info?specialid=' + encodeURIComponent(id) + '&page=1&pagesize=1&version=9108&apiver=6&format=jsonp';
-    return Core.jsonp(url).then(function(d){ return Core.parseKugouPlaylistInfo(d); });
+    var url = 'https://mobileservice.kugou.com/api/v5/special/info?specialid=' + encodeURIComponent(id) + '&page=1&pagesize=1&version=9108&apiver=6';
+    return Core.kugouFetchJson(url).then(function(d){ return Core.parseKugouPlaylistInfo(d); });
   },
+  wanNum: function(n){
+    var v = Number(n || 0);
+    if (!v) return '';
+    return v >= 10000 ? ((v / 10000).toFixed(1).replace(/\.0$/, '') + '万') : String(v);
+  },
+  normNeteaseSong: function(o){
+    if (!o || !o.id) return null;
+    var author = '';
+    var arr = o.artists || o.ar;
+    if (Array.isArray(arr) && arr.length) author = arr.map(function(x){ return x && x.name ? x.name : ''; }).filter(Boolean).join('/');
+    if (!author) author = o.artist || '';
+    var album = o.album || o.al || {};
+    var durMs = Number(o.duration || o.dt || 0);
+    return {hash:String(o.id), title:Core.stripEm(o.name || o.title || ''), author:Core.stripEm(author), album:album.name || '', pic:Core.httpsify(o.picUrl || album.picUrl || ''), duration:durMs ? Math.round(durMs / 1000) : 0, source:'netease'};
+  },
+  parseNeteaseSongs: function(data){
+    var out = [];
+    try {
+      var list = (data && data.result && data.result.songs) || (data && data.playlist && data.playlist.tracks) || (data && data.songs) || [];
+      (list || []).forEach(function(it){ var s = Core.normNeteaseSong(it); if (s && s.title) out.push(s); });
+    } catch(e){}
+    return out;
+  },
+  parseNeteaseToplists: function(data){
+    var out = [];
+    try {
+      var list = (data && data.list) || [];
+      (list || []).forEach(function(it){
+        var cover = Core.httpsify(it.coverImgUrl || it.picUrl || '');
+        out.push({id:String(it.id || ''), name:Core.stripEm(it.name || ''), cover:cover, pic:cover, intro:'', songnum:it.trackCount || '', listen:Core.wanNum(it.playCount), source:'netease', type:'board'});
+      });
+    } catch(e){}
+    return out.filter(function(x){ return x.id && x.name; });
+  },
+  parseNeteasePlaylists: function(data){
+    var out = [];
+    try {
+      var list = (data && data.result && data.result.playlists) || (data && data.result) || [];
+      if (!Array.isArray(list)) list = [];
+      (list || []).forEach(function(it){
+        if (!it || !(it.id != null)) return;
+        var cover = Core.httpsify(it.coverImgUrl || it.picUrl || '');
+        out.push({id:String(it.id), name:Core.stripEm(it.name || ''), cover:cover, pic:cover, songnum:it.trackCount || '', listen:Core.wanNum(it.playCount), source:'netease', type:'playlist'});
+      });
+    } catch(e){}
+    return out.filter(function(x){ return x.id && x.name; });
+  },
+  parseNeteasePlaylistDetail: function(data){
+    try {
+      var pl = (data && data.playlist) || (data && data.result) || data || {};
+      var cover = Core.httpsify(pl.coverImgUrl || pl.picUrl || '');
+      return {name:Core.stripEm(pl.name || ''), cover:cover, pic:cover, intro:pl.description || '', songs:Core.parseNeteaseSongs(data)};
+    } catch(e){ return {name:'', cover:'', pic:'', intro:'', songs:[]}; }
+  },
+  // NetEase display goes through the native bridge only: direct web fetch is CORS/no-JSONP blocked.
+  // No bridge => fmJson resolves null => empty results => honest unavailable UI. Playback unchanged (existing chains).
+  neteaseOverview: function(){
+    return Core.fmJson('https://music.163.com/api/toplist').then(function(d){ return Core.parseNeteaseToplists(d); });
+  },
+  neteasePlaylistDetail: function(id){
+    var url = 'https://music.163.com/api/v3/playlist/detail?id=' + encodeURIComponent(id) + '&n=100';
+    return Core.fmJson(url).then(function(d){ return Core.parseNeteasePlaylistDetail(d); });
+  },
+  neteaseRankSongs: function(id, num){
+    return Core.neteasePlaylistDetail(id).then(function(d){ var s = (d && d.songs) || []; return num ? s.slice(0, num) : s; });
+  },
+  neteaseSearch: function(kw){
+    var url = 'https://music.163.com/api/search/get?s=' + encodeURIComponent(kw) + '&type=1&offset=0&limit=30&total=true';
+    return Core.fmJson(url).then(function(d){ return Core.parseNeteaseSongs(d); });
+  },
+  neteasePlaylistSearch: function(kw){
+    var url = 'https://music.163.com/api/search/get?s=' + encodeURIComponent(kw) + '&type=1000&offset=0&limit=30&total=true';
+    return Core.fmJson(url).then(function(d){ return Core.parseNeteasePlaylists(d); });
+  },
+  // Migu: no public display endpoint + parser verified obtainable this round, and no bridge endpoint wired.
+  // Migu display therefore stays honest unavailable (never filled with another platform's data). Playback attempts unchanged.
   xinghaiSrc: function(source, id, level, retried){
     var qmap = {standard:'128k', exhigh:'320k', lossless:'flac'};
     var q = qmap[level] || '320k';
@@ -1029,7 +1148,7 @@ if (typeof document !== 'undefined' && document.getElementById('au')) (function(
   }
 
   function platInfo(k){ return PLATFORMS[k] || PLATFORMS.qq; }
-  function dispAvail(k){ return k === 'qq' || k === 'kuwo' || k === 'kugou'; }
+  function dispAvail(k){ if (k === 'qq' || k === 'kuwo' || k === 'kugou') return true; if (k === 'netease') return Core.hasFm(); return false; }
   function keyOf(song){
     if (!song) return '';
     return (song.source || 'kugou') + '|' + (song.hash || ((song.title || '') + '|' + (song.author || '')));
@@ -1174,6 +1293,8 @@ if (typeof document !== 'undefined' && document.getElementById('au')) (function(
     if (meta.source === 'kuwo') return Core.kuwoBangDetail(meta.id, 60).then(function(songs){ return {name:meta.name, cover:meta.cover, intro:'', songs:songs}; });
     if (meta.source === 'kugou' && meta.type === 'playlist') return Core.kugouPlaylistInfo(meta.id);
     if (meta.source === 'kugou') return Core.kugouRankDetail(meta.id, 60).then(function(songs){ return {name:meta.name, cover:meta.cover, intro:'', songs:songs}; });
+    if (meta.source === 'netease' && meta.type === 'playlist') return Core.neteasePlaylistDetail(meta.id);
+    if (meta.source === 'netease') return Core.neteasePlaylistDetail(meta.id).then(function(d){ return {name:(d && d.name) || meta.name, cover:(d && d.cover) || meta.cover, intro:(d && d.intro) || '', songs:(d && d.songs) || []}; });
     return Promise.reject(new Error('unsupported detail'));
   }
   function renderDetailList(){
@@ -1323,6 +1444,36 @@ if (typeof document !== 'undefined' && document.getElementById('au')) (function(
           if (!stale()) radarList = dedupeSongs(mergeLists(lists).filter(function(x){ return !badSong(x); }), 2);
         }).catch(function(){}).then(poolDone);
         Promise.all([riseId, newId, hotId].map(function(id){ return Core.kugouRankDetail(id, 40).catch(function(){ return []; }); })).then(function(lists){
+          if (stale()) return;
+          var out = [];
+          lists.forEach(function(l, idx){ var arr = l.length > 20 ? l.slice(idx === 0 ? 0 : 5) : l; out.push.apply(out, arr); });
+          recList = dedupeSongs(out.filter(function(x){ return !badSong(x); }), 1);
+          recOffset = 0; renderRec(); renderHot();
+        }).catch(function(){});
+      });
+      return;
+    }
+    if (plat === 'netease'){
+      Promise.all(shuffle(['流行','热门','华语','情歌','经典']).slice(0, 3).map(function(k){ return Core.neteasePlaylistSearch(k).catch(function(){ return []; }); })).then(function(lists){
+        if (stale()) return;
+        homePlaylists = dedupePlaylists(mergeLists(lists)).slice(0, 18); plOffset = 0; renderHomePlaylists();
+      }).catch(function(){});
+      Core.neteaseOverview().catch(function(){ return []; }).then(function(boards){
+        if (stale()) return;
+        rankBoards = boards || []; rankOffset = 0; renderRanks();
+        function findId(fallback, names){
+          var hit = null;
+          rankBoards.forEach(function(b){ if (!hit && (b.id === String(fallback) || names.some(function(n){ return b.name.indexOf(n) >= 0; }))) hit = b; });
+          return hit ? hit.id : String(fallback);
+        }
+        var hotId = findId(3778678, ['热歌']), riseId = findId(19723756, ['飙升']), newId = findId(3779629, ['新歌']);
+        Promise.all([Core.neteaseRankSongs(hotId, 30).catch(function(){ return []; }), Core.neteaseRankSongs(riseId, 30).catch(function(){ return []; }), Core.neteaseSearch('华语流行').catch(function(){ return []; })]).then(function(lists){
+          if (!stale()) guessList = dedupeSongs(mergeLists(lists).filter(function(x){ return !badSong(x); }), 2);
+        }).catch(function(){}).then(poolDone);
+        Promise.all([Core.neteaseRankSongs(newId, 30).catch(function(){ return []; }), Core.neteaseRankSongs(hotId, 30).catch(function(){ return []; }), Core.neteaseSearch('华语新歌').catch(function(){ return []; })]).then(function(lists){
+          if (!stale()) radarList = dedupeSongs(mergeLists(lists).filter(function(x){ return !badSong(x); }), 2);
+        }).catch(function(){}).then(poolDone);
+        Promise.all([riseId, newId, hotId].map(function(id){ return Core.neteaseRankSongs(id, 40).catch(function(){ return []; }); })).then(function(lists){
           if (stale()) return;
           var out = [];
           lists.forEach(function(l, idx){ var arr = l.length > 20 ? l.slice(idx === 0 ? 0 : 5) : l; out.push.apply(out, arr); });
@@ -1667,6 +1818,21 @@ if (typeof document !== 'undefined' && document.getElementById('au')) (function(
       var pSong3 = Core.search(kw).catch(function(){ return null; });
       var pPl3 = Core.kugouPlaylistSearch(kw).catch(function(){ return []; });
       return Promise.all([pSong3, pPl3]).then(function(res){
+        if (stale()) return;
+        if (res[0] == null){ results = []; toast('搜索失败，检查网络后重试'); }
+        else {
+          results = res[0] || [];
+          qqSingers = groupSingersFromResults(results);
+          qqAlbums = groupAlbumsFromResults(results);
+        }
+        searchPlaylists = res[1] || [];
+        renderResults();
+      });
+    }
+    if (plat === 'netease'){
+      var pSong4 = Core.neteaseSearch(kw).catch(function(){ return null; });
+      var pPl4 = Core.neteasePlaylistSearch(kw).catch(function(){ return []; });
+      return Promise.all([pSong4, pPl4]).then(function(res){
         if (stale()) return;
         if (res[0] == null){ results = []; toast('搜索失败，检查网络后重试'); }
         else {
