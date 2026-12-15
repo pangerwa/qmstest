@@ -9,15 +9,15 @@
 <link rel="icon" href="data:,">
 <title>QQ音乐</title>
 <style>
-:root{color-scheme:light;--bg:#f5f6f8;--card:#ffffff;--text:#181a1f;--sub:#7a8191;--line:#e7e9ee;--accent:#07c160;--red:#fa2d48;--pill:rgba(28,28,30,.72);--pilltext:#f2f2f4;--nptext:#181a1f;--np-sub:rgba(24,26,31,.62);--np-faint:rgba(24,26,31,.48);--np-chip:rgba(255,255,255,.78);--np-tools-bg:rgba(255,255,255,.72);--np-tools-border:rgba(255,255,255,.5);--np-line:rgba(24,26,31,.28);--np-fill:var(--red)}
-@media (prefers-color-scheme: dark){:root{--bg:#000000;--card:#14161a;--text:#f2f3f5;--sub:#9aa0ab;--line:#26282f;--accent:#2fd67c;--pill:rgba(22,22,26,.78);--nptext:#f2f3f5;--np-sub:rgba(242,243,245,.72);--np-faint:rgba(242,243,245,.5);--np-chip:rgba(20,20,24,.75);--np-tools-bg:rgba(16,16,20,.8);--np-tools-border:rgba(255,255,255,.14);--np-line:rgba(255,255,255,.35)}}
-:root.dark{color-scheme:dark;--bg:#000000;--card:#14161a;--text:#f2f3f5;--sub:#9aa0ab;--line:#26282f;--accent:#2fd67c;--pill:rgba(22,22,26,.78);--nptext:#f2f3f5;--np-sub:rgba(242,243,245,.72);--np-faint:rgba(242,243,245,.5);--np-chip:rgba(20,20,24,.75);--np-tools-bg:rgba(16,16,20,.8);--np-tools-border:rgba(255,255,255,.14);--np-line:rgba(255,255,255,.35)}
+:root{color-scheme:light;--bg:#f5f6f8;--card:#ffffff;--text:#181a1f;--sub:#7a8191;--line:#e7e9ee;--accent:#07c160;--red:#fa2d48;--pill:rgba(255,255,255,.45);--pilltext:#1c1e24;--pillsub:rgba(28,30,36,.62);--nptext:#181a1f;--np-sub:rgba(24,26,31,.62);--np-faint:rgba(24,26,31,.48);--np-chip:rgba(255,255,255,.78);--np-tools-bg:rgba(255,255,255,.72);--np-tools-border:rgba(255,255,255,.5);--np-line:rgba(24,26,31,.28);--np-fill:var(--red)}
+@media (prefers-color-scheme: dark){:root{--bg:#000000;--card:#14161a;--text:#f2f3f5;--sub:#9aa0ab;--line:#26282f;--accent:#2fd67c;--pill:rgba(20,20,24,.48);--pilltext:#f2f2f4;--pillsub:rgba(255,255,255,.68);--nptext:#f2f3f5;--np-sub:rgba(242,243,245,.72);--np-faint:rgba(242,243,245,.5);--np-chip:rgba(20,20,24,.75);--np-tools-bg:rgba(16,16,20,.8);--np-tools-border:rgba(255,255,255,.14);--np-line:rgba(255,255,255,.35)}}
+:root.dark{color-scheme:dark;--bg:#000000;--card:#14161a;--text:#f2f3f5;--sub:#9aa0ab;--line:#26282f;--accent:#2fd67c;--pill:rgba(20,20,24,.48);--pilltext:#f2f2f4;--pillsub:rgba(255,255,255,.68);--nptext:#f2f3f5;--np-sub:rgba(242,243,245,.72);--np-faint:rgba(242,243,245,.5);--np-chip:rgba(20,20,24,.75);--np-tools-bg:rgba(16,16,20,.8);--np-tools-border:rgba(255,255,255,.14);--np-line:rgba(255,255,255,.35)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;touch-action:manipulation;overflow-x:hidden}
 html,body{height:100dvh}
 body{display:flex;flex-direction:column;overflow:hidden;padding:0}
-#mainScroll{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:calc(12px + env(safe-area-inset-top)) 12px 14px}
+#mainScroll{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:calc(12px + env(safe-area-inset-top)) 12px calc(152px + env(safe-area-inset-bottom))}
 h1{font-size:24px;margin:8px 2px 14px;font-weight:700}
 .view[hidden]{display:none}
 .sect{margin:22px 2px 10px;font-size:18px;font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:10px}
@@ -65,6 +65,10 @@ h1{font-size:24px;margin:8px 2px 14px;font-weight:700}
 .reccard img{width:100%;aspect-ratio:1;border-radius:12px;object-fit:cover;background:#888;display:block}
 .reccard .rt{font-size:13px;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .reccard .rs{font-size:11px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+#recGrid{display:flex;flex-wrap:nowrap;gap:10px;overflow-x:auto;overflow-y:hidden;padding-bottom:2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#recGrid::-webkit-scrollbar{display:none}
+#recGrid .reccard{flex:0 0 118px;width:118px}
+#recGrid .empty{flex:1 0 100%}
 .plgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 10px}
 #hotList{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #hotList .row{margin-bottom:0;min-width:0}
@@ -87,26 +91,25 @@ h1{font-size:24px;margin:8px 2px 14px;font-weight:700}
 .grp .gt{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .grp .gs{font-size:12px;color:var(--sub);margin-top:4px}
 .grp .chev{color:var(--sub);font-size:18px;flex:none}
-#dock{flex:none;position:relative;z-index:20;padding:0 10px calc(8px + min(env(safe-area-inset-bottom),34px))}
-#mini{position:relative;background:var(--pill);color:var(--pilltext);border-radius:32px;height:64px;display:flex;align-items:center;gap:10px;padding:0 10px 0 6px;box-shadow:0 2px 14px rgba(0,0,0,.12);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
-#track{position:absolute;left:20px;right:20px;bottom:3px;height:2px;border-radius:2px;background:rgba(255,255,255,.18);overflow:hidden}
-#fill{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--red)}
+#dock{position:fixed;left:0;right:0;bottom:0;z-index:20;background:transparent;pointer-events:none;padding:0 10px calc(8px + min(env(safe-area-inset-bottom),34px))}
+#mini{position:relative;overflow:hidden;pointer-events:auto;background:var(--pill);color:var(--pilltext);border-radius:32px;height:64px;display:flex;align-items:center;gap:10px;padding:0 10px 0 6px;box-shadow:0 2px 12px rgba(0,0,0,.10);backdrop-filter:blur(18px) saturate(1.6);-webkit-backdrop-filter:blur(18px) saturate(1.6)}
+#fill{position:absolute;left:0;bottom:0;height:3px;width:0;background:var(--red);z-index:3}
 #miniArt{width:52px;height:52px;border-radius:50%;object-fit:cover;background:#888;flex:none;box-shadow:0 0 0 2px rgba(250,45,72,.75)}
 #miniArt.spin{animation:spin 16s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 .mini-meta{flex:1;min-width:0;position:relative}
 #miniName{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mini-sub{position:relative;height:17px;margin-top:2px;overflow:hidden}
-#miniArtist{font-size:11px;color:rgba(255,255,255,.72);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#miniLyCur{position:absolute;left:0;top:0;right:0;font-size:12px;color:#ff8fa3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0}
+#miniArtist{font-size:11px;color:var(--pillsub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#miniLyCur{position:absolute;left:0;top:0;right:0;font-size:12px;color:var(--red);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0}
 #mini.has-lyric #miniLyCur{opacity:1}
 #mini.has-lyric #miniArtist{opacity:0}
 .cbtn{flex:none;width:42px;height:42px;border-radius:50%;border:none;background:transparent;color:inherit;font-size:17px}
 .cbtn.main{font-size:17px}
-#tabbar{margin-top:8px;background:var(--pill);color:var(--pilltext);border-radius:30px;height:62px;display:flex;box-shadow:0 2px 14px rgba(0,0,0,.12);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
-.tab{flex:1;border:none;background:transparent;color:rgba(255,255,255,.65);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;border-radius:26px}
+#tabbar{margin-top:8px;pointer-events:auto;background:var(--pill);color:var(--pilltext);border-radius:30px;height:62px;display:flex;box-shadow:0 2px 12px rgba(0,0,0,.10);backdrop-filter:blur(18px) saturate(1.6);-webkit-backdrop-filter:blur(18px) saturate(1.6)}
+.tab{flex:1;border:none;background:transparent;color:var(--pillsub);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;border-radius:26px}
 .tab svg{width:23px;height:23px}
-.tab.on{color:#fff}
+.tab.on{color:var(--red)}
 .seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px;gap:4px}
 .seg button{flex:1;height:52px;border:none;border-radius:10px;background:transparent;color:var(--text);font-size:15px}
 .seg button span{display:block;font-size:10px;opacity:.75;margin-top:2px}
@@ -114,12 +117,12 @@ h1{font-size:24px;margin:8px 2px 14px;font-weight:700}
 .note{color:var(--sub);font-size:13px;line-height:1.7;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
 .home-head{display:flex;align-items:center;justify-content:space-between;margin:8px 2px 14px}
 .home-head h1{margin:0}
-#platWrap{position:relative;margin-right:4px}
+#platWrap,#platWrap2{position:relative;margin-right:4px}
 .plat-btn{display:flex;align-items:center;gap:6px;background:var(--pill);color:var(--pilltext);border:none;border-radius:19px;height:38px;padding:0 14px;font-size:13px;box-shadow:0 4px 16px rgba(0,0,0,.18)}
 .plat-dot{width:9px;height:9px;border-radius:50%;background:#07c160;flex:none}
 .plat-caret{font-size:9px;opacity:.75}
-#platMenu{position:absolute;right:0;top:calc(100% + 8px);z-index:30;min-width:172px;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:16px;box-shadow:0 14px 40px rgba(0,0,0,.28);padding:6px}
-#platMenu[hidden]{display:none}
+#platMenu,#platMenu2{position:absolute;right:0;top:calc(100% + 8px);z-index:30;min-width:172px;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:16px;box-shadow:0 14px 40px rgba(0,0,0,.28);padding:6px}
+#platMenu[hidden],#platMenu2[hidden]{display:none}
 .plat-item{display:flex;align-items:center;gap:9px;width:100%;height:46px;border:none;background:transparent;color:var(--text);font-size:15px;border-radius:10px;padding:0 12px;text-align:left}
 .plat-item .pdot{width:9px;height:9px;border-radius:50%;flex:none}
 .plat-item .ck{margin-left:auto;color:var(--red);visibility:hidden}
@@ -199,7 +202,7 @@ h1{font-size:24px;margin:8px 2px 14px;font-weight:700}
 <div class="home-head">
 <h1>现在就听</h1>
 <div id="platWrap">
-<button id="btnPlat" class="plat-btn" type="button" aria-label="切换平台"><span id="platDot" class="plat-dot"></span><span id="platName">QQ</span><span class="plat-caret">▼</span></button>
+<button id="btnPlat" class="plat-btn" type="button" aria-label="切换平台"><span id="platDot" class="plat-dot"></span><span id="platName" class="plat-name">QQ</span><span class="plat-caret">▼</span></button>
 <div id="platMenu" hidden>
 <button class="plat-item" data-plat="qq" type="button"><span class="pdot" style="background:#07c160"></span>QQ音乐<span class="ck">✓</span></button>
 <button class="plat-item" data-plat="netease" type="button"><span class="pdot" style="background:#e60012"></span>网易云<span class="ck">✓</span></button>
@@ -222,7 +225,19 @@ h1{font-size:24px;margin:8px 2px 14px;font-weight:700}
 </section>
 
 <section id="view-search" class="view" hidden>
+<div class="home-head">
 <h1>搜索</h1>
+<div id="platWrap2">
+<button id="btnPlat2" class="plat-btn" type="button" aria-label="切换平台"><span id="platDot2" class="plat-dot"></span><span id="platName2" class="plat-name">QQ</span><span class="plat-caret">▼</span></button>
+<div id="platMenu2" hidden>
+<button class="plat-item" data-plat="qq" type="button"><span class="pdot" style="background:#07c160"></span>QQ音乐<span class="ck">✓</span></button>
+<button class="plat-item" data-plat="netease" type="button"><span class="pdot" style="background:#e60012"></span>网易云<span class="ck">✓</span></button>
+<button class="plat-item" data-plat="kuwo" type="button"><span class="pdot" style="background:#ff9500"></span>酷我<span class="ck">✓</span></button>
+<button class="plat-item" data-plat="kugou" type="button"><span class="pdot" style="background:#2d98da"></span>酷狗<span class="ck">✓</span></button>
+<button class="plat-item" data-plat="migu" type="button"><span class="pdot" style="background:#e60012"></span>咪咕<span class="ck">✓</span></button>
+</div>
+</div>
+</div>
 <div class="searchbar"><input id="kw" type="search" placeholder="搜索歌曲 / 歌手 / 专辑 / 歌单" autocomplete="off"><button id="go" type="button">搜索</button></div>
 <div class="chips" id="chips"></div>
 <div class="stabs" id="stabs">
@@ -275,7 +290,7 @@ h1{font-size:24px;margin:8px 2px 14px;font-weight:700}
 
 <div id="dock">
 <div id="mini">
-<div id="track"><div id="fill"></div></div>
+<div id="fill"></div>
 <img id="miniArt" class="album-art cover" alt="">
 <div class="mini-meta" id="miniMeta"><div id="miniName" class="playing-title track-title">未播放</div><div class="mini-sub"><div id="miniArtist" class="artist-name song-artist">点一首歌开始</div><div id="miniLyCur" aria-hidden="true"></div></div></div>
 <button class="cbtn" id="prev" aria-label="上一首" type="button">|◀</button>
@@ -353,7 +368,7 @@ var Core = {
     if (!u) return u;
     if (u.indexOf('http://') === 0) {
       var rest = u.slice(7), host = rest.split('/')[0];
-      var ok = host === 'kugou.com' || host.slice(-10) === '.kugou.com' || host.slice(-13) === 'music.126.net' || host.slice(-9) === '.kuwo.cn' || host === 'music.126.net' || host === 'y.gtimg.cn' || host.slice(-9) === '.gtimg.cn' || host === 'qpic.y.qq.com' || host.slice(-14) === '.qpic.y.qq.com' || host === 'qpic.cn' || host.slice(-8) === '.qpic.cn';
+      var ok = host === 'kugou.com' || host.slice(-10) === '.kugou.com' || host.slice(-13) === 'music.126.net' || host.slice(-9) === '.kuwo.cn' || host === 'music.126.net' || host === 'y.gtimg.cn' || host.slice(-9) === '.gtimg.cn' || host === 'qpic.y.qq.com' || host.slice(-14) === '.qpic.y.qq.com' || host === 'qpic.cn' || host.slice(-8) === '.qpic.cn' || host.slice(-8) === '.migu.cn' || host === 'music.migu.cn';
       if (ok) return 'https://' + rest;
     }
     return u;
@@ -377,18 +392,43 @@ var Core = {
   sampleCoverColor: function(url){
     try {
       if (!url || typeof document === 'undefined' || typeof Image === 'undefined') return Promise.resolve(null);
+      function fromImg(img){
+        try {
+          var c = document.createElement('canvas'); c.width = 24; c.height = 24;
+          var ctx = c.getContext('2d'); if (!ctx) return null;
+          ctx.drawImage(img, 0, 0, 24, 24);
+          return Core.coverAvgColorFromPixels(ctx.getImageData(0, 0, 24, 24).data);
+        } catch(e){ return null; }
+      }
+      var bridgeDone = false;
+      function tryBridge(){
+        if (bridgeDone || !Core.hasFm() || typeof URL === 'undefined' || !URL.createObjectURL || typeof Blob === 'undefined') return Promise.resolve(null);
+        bridgeDone = true;
+        var p;
+        try { p = Core.fmReq(url, {timeout:5000, responseType:'arraybuffer'}); } catch(e){ return Promise.resolve(null); }
+        var timed = Promise.race([p, new Promise(function(r){ setTimeout(function(){ r(null); }, 4000); })]);
+        return timed.then(function(buf){
+          if (!buf || !(buf instanceof ArrayBuffer)) return null;
+          var obj = null;
+          try { obj = URL.createObjectURL(new Blob([buf])); } catch(e){ return null; }
+          if (!obj) return null;
+          return new Promise(function(resolve){
+            var img2 = new Image();
+            img2.onload = function(){ var c2 = fromImg(img2); try { URL.revokeObjectURL(obj); } catch(e){} resolve(c2); };
+            img2.onerror = function(){ try { URL.revokeObjectURL(obj); } catch(e){} resolve(null); };
+            img2.src = obj;
+          });
+        }).catch(function(){ return null; });
+      }
       return new Promise(function(resolve){
         var img = new Image();
         img.crossOrigin = 'anonymous';
         img.onload = function(){
-          try {
-            var c = document.createElement('canvas'); c.width = 24; c.height = 24;
-            var ctx = c.getContext('2d'); if (!ctx){ resolve(null); return; }
-            ctx.drawImage(img, 0, 0, 24, 24);
-            resolve(Core.coverAvgColorFromPixels(ctx.getImageData(0, 0, 24, 24).data));
-          } catch(e){ resolve(null); }
+          var c1 = null;
+          try { c1 = fromImg(img); } catch(e){ c1 = null; }
+          if (c1) resolve(c1); else tryBridge().then(resolve);
         };
-        img.onerror = function(){ resolve(null); };
+        img.onerror = function(){ tryBridge().then(resolve); };
         img.src = url;
       });
     } catch(e){ return Promise.resolve(null); }
@@ -444,10 +484,19 @@ var Core = {
     // Absent on plain browsers/desktop: resolves null so callers fall back honestly.
     try {
       if (!Core.hasFm()) return Promise.resolve(null);
-      var o = {method:(opts && opts.method) || 'GET', headers:(opts && opts.headers) || {}, timeout:(opts && opts.timeout) || 15000, responseType:'text'};
+      var o = {method:(opts && opts.method) || 'GET', headers:(opts && opts.headers) || {}, timeout:(opts && opts.timeout) || 15000, responseType:(opts && opts.responseType) || 'text'};
       if (opts && opts.body != null) o.body = opts.body;
       return Promise.resolve(window.fm.req(url, o)).then(function(x){
         if (x == null) return null;
+        if (o.responseType === 'arraybuffer'){
+          if (x instanceof ArrayBuffer) return x;
+          if (x && typeof x === 'object'){
+            if (x.data instanceof ArrayBuffer) return x.data;
+            if (x.data && x.data.buffer instanceof ArrayBuffer) return x.data.buffer.slice(x.data.byteOffset, x.data.byteOffset + x.data.byteLength);
+            if (x.buffer instanceof ArrayBuffer) return x.buffer;
+          }
+          return null;
+        }
         if (typeof x === 'string') return x;
         if (typeof x === 'object'){
           if (x.data != null) return (typeof x.data === 'string') ? x.data : JSON.stringify(x.data);
@@ -767,7 +816,7 @@ var Core = {
     if (!author) author = o.artist || '';
     var album = o.album || o.al || {};
     var durMs = Number(o.duration || o.dt || 0);
-    return {hash:String(o.id), title:Core.stripEm(o.name || o.title || ''), author:Core.stripEm(author), album:album.name || '', pic:Core.httpsify(o.picUrl || album.picUrl || ''), duration:durMs ? Math.round(durMs / 1000) : 0, source:'netease'};
+    return {hash:String(o.id), title:Core.stripEm(o.name || o.title || ''), author:Core.stripEm(author), album:album.name || '', albumId:album.id ? String(album.id) : (o.albumId ? String(o.albumId) : ''), pic:Core.httpsify(o.picUrl || album.picUrl || ''), duration:durMs ? Math.round(durMs / 1000) : 0, source:'netease'};
   },
   parseNeteaseSongs: function(data){
     var out = [];
@@ -808,6 +857,65 @@ var Core = {
       return {name:Core.stripEm(pl.name || ''), cover:cover, pic:cover, intro:pl.description || '', songs:Core.parseNeteaseSongs(data)};
     } catch(e){ return {name:'', cover:'', pic:'', intro:'', songs:[]}; }
   },
+  parseNeteaseArtists: function(data){
+    var out = [];
+    try {
+      var list = (data && data.result && data.result.artists) || [];
+      (list || []).forEach(function(it){
+        if (!it || !it.name) return;
+        var pic = Core.httpsify(it.picUrl || it.img1v1Url || '');
+        if (pic && pic.indexOf('6y-UleORITEDbvrOLV0Q8A') >= 0) pic = '';
+        out.push({id:it.id ? String(it.id) : '', name:Core.stripEm(it.name || ''), pic:pic, total:it.musicSize || 0, albumCount:it.albumSize || 0, count:it.musicSize || 0});
+      });
+    } catch(e){}
+    return out.filter(function(x){ return x.name; });
+  },
+  parseNeteaseAlbums: function(data){
+    var out = [];
+    try {
+      var list = (data && data.result && data.result.albums) || [];
+      (list || []).forEach(function(it){
+        if (!it || !it.name) return;
+        var artist = (it.artist && it.artist.name) || ((it.artists && it.artists[0] && it.artists[0].name) || '');
+        var pic = Core.httpsify(it.picUrl || it.blurPicUrl || (it.artist && (it.artist.picUrl || it.artist.img1v1Url)) || '');
+        out.push({id:it.id ? String(it.id) : '', name:Core.stripEm(it.name || ''), pic:pic, artist:Core.stripEm(artist || ''), count:it.size || it.songCount || 0});
+      });
+    } catch(e){}
+    return out.filter(function(x){ return x.name; });
+  },
+  neteaseAlbumPic: function(albumId){
+    if (!albumId || !Core.hasFm()) return Promise.resolve('');
+    return Core.fmJson('https://music.163.com/api/v1/album/' + encodeURIComponent(albumId)).then(function(d){
+      var a = (d && d.album) || (d && d.data && d.data.album) || d || {};
+      return Core.httpsify(a.picUrl || a.blurPicUrl || '');
+    }).catch(function(){ return ''; });
+  },
+  fillNeteasePics: function(songs){
+    songs = songs || [];
+    if (!Core.hasFm()) return Promise.resolve(songs);
+    var ids = [], seen = {};
+    songs.forEach(function(sg){
+      if (sg && !sg.pic && sg.albumId && !seen[sg.albumId]){ seen[sg.albumId] = 1; ids.push(sg.albumId); }
+    });
+    if (!ids.length) return Promise.resolve(songs);
+    ids = ids.slice(0, 24);
+    return Promise.all(ids.map(function(id){
+      return Core.neteaseAlbumPic(id).then(function(pic){ return {id:id, pic:pic}; });
+    })).then(function(res){
+      var by = {};
+      (res || []).forEach(function(r){ if (r && r.pic) by[r.id] = r.pic; });
+      songs.forEach(function(sg){ if (sg && !sg.pic && by[sg.albumId]) sg.pic = by[sg.albumId]; });
+      return songs;
+    }).catch(function(){ return songs; });
+  },
+  neteaseArtistSearch: function(kw){
+    var url = 'https://music.163.com/api/search/get?s=' + encodeURIComponent(kw) + '&type=100&offset=0&limit=30&total=true';
+    return Core.fmJson(url).then(function(d){ return Core.parseNeteaseArtists(d); });
+  },
+  neteaseAlbumSearch: function(kw){
+    var url = 'https://music.163.com/api/search/get?s=' + encodeURIComponent(kw) + '&type=10&offset=0&limit=30&total=true';
+    return Core.fmJson(url).then(function(d){ return Core.parseNeteaseAlbums(d); });
+  },
   // NetEase display goes through the native bridge only: direct web fetch is CORS/no-JSONP blocked.
   // No bridge => fmJson resolves null => empty results => honest unavailable UI. Playback unchanged (existing chains).
   neteaseOverview: function(){
@@ -822,14 +930,138 @@ var Core = {
   },
   neteaseSearch: function(kw){
     var url = 'https://music.163.com/api/search/get?s=' + encodeURIComponent(kw) + '&type=1&offset=0&limit=30&total=true';
-    return Core.fmJson(url).then(function(d){ return Core.parseNeteaseSongs(d); });
+    return Core.fmJson(url).then(function(d){ return Core.fillNeteasePics(Core.parseNeteaseSongs(d)); });
   },
   neteasePlaylistSearch: function(kw){
     var url = 'https://music.163.com/api/search/get?s=' + encodeURIComponent(kw) + '&type=1000&offset=0&limit=30&total=true';
     return Core.fmJson(url).then(function(d){ return Core.parseNeteasePlaylists(d); });
   },
-  // Migu: no public display endpoint + parser verified obtainable this round, and no bridge endpoint wired.
-  // Migu display therefore stays honest unavailable (never filled with another platform's data). Playback attempts unchanged.
+  miguSearchAll: function(kw, sw){
+    if (!kw || !Core.hasFm()) return Promise.resolve(null);
+    var url = 'https://pd.musicapp.migu.cn/MIGUM3.0/v1.0/content/search_all.do?text=' + encodeURIComponent(kw) + '&pageNo=1&pageSize=30&searchSwitch=' + encodeURIComponent(JSON.stringify(sw)) + '&isCopyright=1&isCorrect=1';
+    return Core.fmJson(url, {headers:{Referer:'https://music.migu.cn/', Accept:'application/json, text/plain, */*'}});
+  },
+  miguResultList: function(data, keys){
+    if (!data || typeof data !== 'object') return [];
+    var roots = [data, data.data];
+    for (var r = 0; r < roots.length; r++){
+      var root = roots[r];
+      if (!root || typeof root !== 'object') continue;
+      for (var i = 0; i < keys.length; i++){
+        var v = root[keys[i]];
+        if (v && Array.isArray(v.result)) return v.result;
+        if (Array.isArray(v)) return v;
+      }
+    }
+    return [];
+  },
+  miguPic: function(o){
+    if (!o || typeof o !== 'object') return '';
+    var cand = '';
+    try {
+      var item = (o.imgItems && o.imgItems[0]) || (o.albumImgItems && o.albumImgItems[0]) || (o.imgs && o.imgs[0]) || null;
+      if (item){ if (typeof item === 'string') cand = item; else cand = item.img || item.url || item.pic || ''; }
+    } catch(e){}
+    if (!cand) cand = o.cover || o.pic || o.imgUrl || o.albumPic || o.musicListPicUrl || o.picUrl || o.singerPic || '';
+    return Core.httpsify(cand || '');
+  },
+  miguArtists: function(o){
+    var parts = [];
+    function push(n){ n = Core.stripEm(n || ''); if (n && parts.indexOf(n) < 0) parts.push(n); }
+    try {
+      var arr = o.singerList || o.singers || o.artists || [];
+      if (Array.isArray(arr)) arr.forEach(function(a){ if (typeof a === 'string') push(a); else if (a) push(a.name || a.singerName || a.author || ''); });
+    } catch(e){}
+    if (!parts.length) push(o.singerName || o.singer || o.author || o.artistName || '');
+    return parts.join('/');
+  },
+  parseMiguSongs: function(data){
+    var out = [];
+    try {
+      var list = Core.miguResultList(data, ['songResultData']);
+      (list || []).forEach(function(o){
+        if (!o) return;
+        var cid = o.copyrightId || o.songId || o.contentId || o.id || '';
+        var title = Core.stripEm(o.songName || o.name || o.title || '');
+        if (!cid || !title) return;
+        var dur = Number(o.duration || o.len || o.time || 0);
+        if (dur > 100000) dur = Math.round(dur / 1000);
+        out.push({hash:String(cid), copyrightId:String(cid), title:title, author:Core.miguArtists(o), album:Core.stripEm(o.albumName || o.album || ''), pic:Core.miguPic(o), duration:dur || 0, source:'migu'});
+      });
+    } catch(e){}
+    return out;
+  },
+  parseMiguPlaylists: function(data){
+    var out = [];
+    try {
+      var list = Core.miguResultList(data, ['songListResultData', 'songlistResultData']);
+      (list || []).forEach(function(o){
+        if (!o) return;
+        var id = o.id || o.musicListId || o.listId || o.playlistId || '';
+        var name = Core.stripEm(o.name || o.title || '');
+        if (!id || !name) return;
+        var cover = Core.miguPic(o);
+        out.push({id:String(id), name:name, cover:cover, pic:cover, songnum:o.totalSongs || o.songCount || o.songNum || o.total || '', listen:Core.wanNum(o.playCount || o.listenCount || 0), source:'migu', type:'playlist'});
+      });
+    } catch(e){}
+    return out;
+  },
+  parseMiguSingers: function(data){
+    var out = [];
+    try {
+      var list = Core.miguResultList(data, ['singerResultData']);
+      (list || []).forEach(function(o){
+        if (!o) return;
+        var name = Core.stripEm(o.name || o.singerName || '');
+        if (!name) return;
+        out.push({id:String(o.id || o.singerId || ''), name:name, pic:Core.miguPic(o), total:o.songCount || 0, albumCount:o.albumCount || 0, count:o.songCount || 0});
+      });
+    } catch(e){}
+    return out;
+  },
+  parseMiguAlbums: function(data){
+    var out = [];
+    try {
+      var list = Core.miguResultList(data, ['albumResultData']);
+      (list || []).forEach(function(o){
+        if (!o) return;
+        var name = Core.stripEm(o.albumName || o.name || o.title || '');
+        if (!name) return;
+        out.push({id:String(o.id || o.albumId || ''), name:name, pic:Core.miguPic(o), artist:Core.miguArtists(o), count:o.songCount || o.total || 0});
+      });
+    } catch(e){}
+    return out;
+  },
+  miguSearch: function(kw){
+    return Core.miguSearchAll(kw, {song:1, album:0, singer:0, tagSong:0, mvSong:0, songlist:0, bestShow:0}).then(function(d){ return Core.parseMiguSongs(d); });
+  },
+  miguPlaylistSearch: function(kw){
+    return Core.miguSearchAll(kw, {song:0, album:0, singer:0, tagSong:0, mvSong:0, songlist:1, bestShow:0}).then(function(d){ return Core.parseMiguPlaylists(d); });
+  },
+  miguSingerSearch: function(kw){
+    return Core.miguSearchAll(kw, {song:0, album:0, singer:1, tagSong:0, mvSong:0, songlist:0, bestShow:0}).then(function(d){ return Core.parseMiguSingers(d); });
+  },
+  miguAlbumSearch: function(kw){
+    return Core.miguSearchAll(kw, {song:0, album:1, singer:0, tagSong:0, mvSong:0, songlist:0, bestShow:0}).then(function(d){ return Core.parseMiguAlbums(d); });
+  },
+  miguLyric: function(song){
+    var cid = song && (song.copyrightId || song.hash || song.songmid || song.id) || '';
+    if (!cid || !Core.hasFm()) return Promise.resolve([]);
+    var urls = [
+      'https://music.migu.cn/v3/api/music/audioPlayer/getLyric?copyrightId=' + encodeURIComponent(cid),
+      'https://app.c.nf.migu.cn/MIGUM2.0/strategy/lyric/v2.0?copyrightId=' + encodeURIComponent(cid)
+    ];
+    function attempt(i){
+      if (i >= urls.length) return [];
+      return Core.fmJson(urls[i]).then(function(d){
+        var txt = '';
+        try { txt = (d && ((d.lyric || d.lrc) || (d.data && (d.data.lyric || d.data.lrc)))) || ''; } catch(e){}
+        var lines = Core.parseLrc(txt);
+        return lines.length ? lines : attempt(i + 1);
+      }).catch(function(){ return attempt(i + 1); });
+    }
+    return attempt(0);
+  },
   xinghaiSrc: function(source, id, level, retried){
     var qmap = {standard:'128k', exhigh:'320k', lossless:'flac'};
     var q = qmap[level] || '320k';
@@ -860,6 +1092,50 @@ var Core = {
       return Core.httpsify(it.url);
     });
   },
+  qqMeta: function(song){
+    var url = 'https://api.kfjie.me/music?server=tencent&type=song&id=' + encodeURIComponent(song.hash || '');
+    return fetch(url).then(function(r){ return r.json(); }).then(function(arr){
+      var it = arr && arr[0];
+      if (!it) throw new Error('qq meta fail');
+      if (it.pic) song.pic = Core.httpsify(it.pic);
+      song.lrcUrl = it.lrc || song.lrcUrl || '';
+      if (it.url) song.relay = it.url;
+      if (it.title && !song.title) song.title = it.title;
+      if (it.author && !song.author) song.author = it.author;
+      if (it.album && !song.album) song.album = it.album;
+      return it;
+    });
+  },
+  kugouByName: function(song, level){
+    if (!song || !song.title) return Promise.reject(new Error('no title for name resolve'));
+    var kw = (song.title + ' ' + (song.author || '')).trim();
+    function norm(v){ return String(v || '').toLowerCase().replace(/[\s·・\-_\/|\\]+/g, '').replace(/[.,:：;；()（）\[\]【】'"“”]+/g, ''); }
+    return Core.search(kw).then(function(list){
+      if (!list || !list.length) throw new Error('name search empty');
+      var nt = norm(song.title), na = norm(song.author), pick = null;
+      list.forEach(function(c){
+        if (pick) return;
+        var ct = norm(c.title), ca = norm(c.author);
+        if (ct === nt && (!na || !ca || ca.indexOf(na) >= 0 || na.indexOf(ca) >= 0)) pick = c;
+      });
+      if (!pick) list.forEach(function(c){
+        if (pick) return;
+        var ct2 = norm(c.title), ca2 = norm(c.author);
+        if (ct2 === nt && (!na || !ca2 || ca2.indexOf(na) >= 0 || relLoose(ca2, na))) pick = c;
+      });
+      function relLoose(a, b){ if (!a || !b) return true; return a.indexOf(b) >= 0 || b.indexOf(a) >= 0; }
+      if (!pick) list.forEach(function(c){
+        if (pick) return;
+        var ct3 = norm(c.title);
+        if (ct3 && nt && (ct3.indexOf(nt) >= 0 || nt.indexOf(ct3) >= 0)) pick = c;
+      });
+      if (!pick || !pick.relay) throw new Error('name match fail');
+      song.relay = Core.httpsify(pick.relay);
+      song.lrcUrl = pick.lrcUrl || song.lrcUrl || '';
+      if (pick.pic && !song.pic) song.pic = Core.httpsify(pick.pic);
+      return song.relay;
+    });
+  },
   kuwoAnti: function(song, level){
     var rid = String(song.hash || '').replace(/^MUSIC_/, '');
     if (!rid) return Promise.reject(new Error('no rid'));
@@ -874,22 +1150,38 @@ var Core = {
   },
   resolve: function(song, level){
     var src = song.source || 'kugou';
-    if (src === 'qq') return Core.kfjieTencent(song);
+    function kugouChain(){
+      if (song.hash) return Core.xinghai(song, level, false).catch(function(){
+        if (song.relay) return Core.httpsify(song.relay);
+        return Core.kugouByName(song, level);
+      });
+      return Core.kugouByName(song, level);
+    }
+    if (src === 'qq'){
+      return Core.xinghaiSrc('tx', song.hash, level, false).catch(function(){
+        return Core.kugouByName(song, level).catch(function(){
+          return Core.kfjieTencent(song);
+        });
+      });
+    }
     if (src === 'kuwo'){
-      if (level === 'lossless') return Core.xinghaiSrc('kw', song.hash, 'lossless', false).catch(function(){ return Core.kuwoAnti(song, 'exhigh'); });
-      return Core.kuwoAnti(song, level);
+      if (level === 'lossless') return Core.xinghaiSrc('kw', song.hash, 'lossless', false).catch(function(){ return Core.kuwoAnti(song, 'exhigh'); }).catch(function(){ return Core.kugouByName(song, level); });
+      return Core.kuwoAnti(song, level).catch(function(){
+        return Core.xinghaiSrc('kw', song.hash, level, false).catch(function(){ return Core.kugouByName(song, level); });
+      });
     }
     if (src === 'netease'){
       return Core.xinghaiSrc('wy', song.hash, level, false).catch(function(){
-        return 'https://music.163.com/song/media/outer/url?id=' + encodeURIComponent(song.hash) + '.mp3';
+        return Core.kugouByName(song, level).catch(function(){
+          return 'https://music.163.com/song/media/outer/url?id=' + encodeURIComponent(song.hash) + '.mp3';
+        });
       });
     }
-    if (src === 'migu') return Core.xinghaiSrc('mg', song.hash, level, false);
-    if (Core.prefer() === 'kfjie' && song.relay) return Promise.resolve(song.relay);
-    return Core.xinghai(song, level, false).catch(function(){
-      if (song.relay) return song.relay;
-      throw new Error('resolve fail');
-    });
+    if (src === 'migu'){
+      return Core.xinghaiSrc('mg', song.hash, level, false).catch(function(){ return Core.kugouByName(song, level); });
+    }
+    if (Core.prefer() === 'kfjie' && song.relay) return Promise.resolve(Core.httpsify(song.relay));
+    return kugouChain();
   },
   search: function(kw){
     var url = Core.KFJIE + '&type=search&id=' + encodeURIComponent(kw);
@@ -918,8 +1210,9 @@ var Core = {
     var url = 'https://u.y.qq.com/cgi-bin/musicu.fcg?data=' + encodeURIComponent(JSON.stringify(payload));
     return Core.jsonp(url).then(function(d){
       var r = d && d.req_1;
-      if (r && r.code === 2001 && attempt < 2){
-        return new Promise(function(res){ setTimeout(res, 600); }).then(function(){ return Core._qqSearchPage(kw, pageNum, attempt + 1, searchType); });
+      if ((!r || r.code === 2001) && attempt < 4){
+        var qqDelays = [800, 1800, 3200, 4500];
+        return new Promise(function(res){ setTimeout(res, qqDelays[Math.min(attempt, qqDelays.length - 1)]); }).then(function(){ return Core._qqSearchPage(kw, pageNum, attempt + 1, searchType); });
       }
       if (!r || r.code !== 0) return null;
       var body = r.data && r.data.body;
@@ -944,15 +1237,33 @@ var Core = {
   },
   lyricBySearch: function(song){
     if (!song || !song.title) return Promise.resolve([]);
-    var kw = song.title + ' ' + (song.author || '');
-    var sUrl = 'https://krcs.kugou.com/search?ver=1&man=yes&client=mobi&keyword=' + encodeURIComponent(kw) + '&duration=' + (song.duration ? song.duration*1000 : '');
-    return fetch(sUrl).then(function(r){ return r.json(); }).then(function(j){
-      var cands = j && j.candidates;
-      if (!cands || !cands.length) return [];
-      var c = cands[0];
-      var dUrl = 'https://lyrics.kugou.com/download?ver=1&client=mobi&id=' + encodeURIComponent(c.id) + '&accesskey=' + encodeURIComponent(c.accesskey || '') + '&fmt=lrc&charset=utf8';
-      return fetch(dUrl).then(function(r){ return r.text(); }).then(function(t){ return Core.parseLrc(t); });
-    }).catch(function(){ return []; });
+    function sUrlFor(){
+      var kw2 = song.title + ' ' + (song.author || '');
+      return 'https://krcs.kugou.com/search?ver=1&man=yes&client=mobi&keyword=' + encodeURIComponent(kw2) + '&duration=' + (song.duration ? song.duration*1000 : '');
+    }
+    function dUrlFor(c){
+      return 'https://lyrics.kugou.com/download?ver=1&client=mobi&id=' + encodeURIComponent(c.id) + '&accesskey=' + encodeURIComponent(c.accesskey || '') + '&fmt=lrc&charset=utf8';
+    }
+    function fetchLines(){
+      return fetch(sUrlFor()).then(function(r){ return r.json(); }).then(function(j){
+        var cands = j && j.candidates;
+        if (!cands || !cands.length) return [];
+        var c = cands[0];
+        return fetch(dUrlFor(c)).then(function(r){ return r.text(); }).then(function(t){ return Core.parseLrc(t); });
+      }).catch(function(){ return []; });
+    }
+    function bridgeLines(){
+      if (!Core.hasFm()) return Promise.resolve([]);
+      return Core.fmJson(sUrlFor()).then(function(j){
+        var cands = j && j.candidates;
+        if (!cands || !cands.length) return [];
+        var c = cands[0];
+        return Core.fmReq(dUrlFor(c)).then(function(t){ return Core.parseLrc(t || ''); });
+      }).catch(function(){ return []; });
+    }
+    return bridgeLines().then(function(lines){
+      return lines && lines.length ? lines : fetchLines();
+    }).catch(function(){ return fetchLines(); });
   },
   lyric: function(song){
     if (!song.lrcUrl) return Promise.resolve([]);
@@ -1056,7 +1367,9 @@ if (typeof document !== 'undefined' && document.getElementById('au')) (function(
     var img = document.createElement('img'); img.src = Core.httpsify(song.pic || ''); img.alt = ''; img.loading = 'lazy';
     var meta = document.createElement('div'); meta.className = 'meta';
     var tt = document.createElement('div'); tt.className = 't'; tt.textContent = song.title;
-    var ss = document.createElement('div'); ss.className = 's'; ss.textContent = song.author || song.album || '';
+    var ss = document.createElement('div'); ss.className = 's';
+    var _dur = Number(song.duration || 0); if (_dur > 100000) _dur = Math.round(_dur / 1000);
+    ss.textContent = [song.author || song.album || '', _dur ? Core.fmt(_dur) : ''].filter(function(x){ return !!x; }).join(' · ');
     meta.appendChild(tt); meta.appendChild(ss);
     d.appendChild(img); d.appendChild(meta);
     if (mode === 'fav' || mode === 'r' || mode === 'h') {
@@ -1189,7 +1502,7 @@ if (typeof document !== 'undefined' && document.getElementById('au')) (function(
       var m = document.createElement('div'); m.className = 'gm';
       var t = document.createElement('div'); t.className = 'gt'; t.textContent = g.name;
       var s = document.createElement('div'); s.className = 'gs';
-      s.textContent = (g.artist || '歌手') + ' · ' + g.count + ' 首（本次结果内）';
+      s.textContent = (g.artist || '歌手') + (g.count ? ' · ' + g.count + ' 首' : '');
       m.appendChild(t); m.appendChild(s);
       var ch = document.createElement('span'); ch.className = 'chev'; ch.textContent = '›';
       b.appendChild(img); b.appendChild(m); b.appendChild(ch);
@@ -1236,7 +1549,7 @@ if (typeof document !== 'undefined' && document.getElementById('au')) (function(
   }
 
   function platInfo(k){ return PLATFORMS[k] || PLATFORMS.qq; }
-  function dispAvail(k){ if (k === 'qq' || k === 'kuwo' || k === 'kugou') return true; if (k === 'netease') return Core.hasFm(); return false; }
+  function dispAvail(k){ if (k === 'qq' || k === 'kuwo' || k === 'kugou') return true; if (k === 'netease' || k === 'migu') return Core.hasFm(); return false; }
   function keyOf(song){
     if (!song) return '';
     return (song.source || 'kugou') + '|' + (song.hash || ((song.title || '') + '|' + (song.author || '')));
@@ -1262,18 +1575,36 @@ if (typeof document !== 'undefined' && document.getElementById('au')) (function(
     });
     return out;
   }
+  function dedupeRec(list){
+    var base = dedupeSongs(list || [], 1), seenPic = {}, out = [];
+    base.forEach(function(sg){
+      var pic = Core.httpsify(sg.pic || '');
+      if (pic){
+        if (seenPic[pic]) return;
+        seenPic[pic] = 1;
+      }
+      out.push(sg);
+    });
+    return out;
+  }
   function homeEmptyText(label){ return platInfo(platform).name + label + '暂不可用'; }
   function syncPlatUI(){
     var info = platInfo(platform);
-    var d = $('platDot'); if (d) d.style.background = info.dot;
-    var n = $('platName'); if (n) n.textContent = info.short;
+    Array.prototype.forEach.call(document.querySelectorAll('.plat-dot'), function(d){ d.style.background = info.dot; });
+    var d2 = $('platDot2'); if (d2) d2.style.background = info.dot;
+    Array.prototype.forEach.call(document.querySelectorAll('.plat-name'), function(n){ n.textContent = info.short; });
+    var n2 = $('platName2'); if (n2) n2.textContent = info.short;
     Array.prototype.forEach.call(document.querySelectorAll('.plat-item'), function(b){
       b.classList.toggle('on', b.getAttribute('data-plat') === platform);
     });
   }
   function setPlatform(key){
     if (!PLATFORMS[key]) key = 'qq';
-    if (key === platform) return;
+    if (key === platform){
+      var _m1 = $('platMenu'); if (_m1) _m1.hidden = true;
+      var _m2 = $('platMenu2'); if (_m2) _m2.hidden = true;
+      return;
+    }
     platform = key;
     try{ localStorage.setItem('wh_platform', platform); }catch(e){}
     homeGen++; searchGen++;
@@ -1283,6 +1614,7 @@ if (typeof document !== 'undefined' && document.getElementById('au')) (function(
     recOffset = 0; plOffset = 0; rankOffset = 0;
     syncPlatUI();
     var m = $('platMenu'); if (m) m.hidden = true;
+    var m2 = $('platMenu2'); if (m2) m2.hidden = true;
     loadHomePlatform();
     if (lastKw) doSearch(lastKw, 'search'); else renderResults();
   }
@@ -1474,40 +1806,65 @@ if (typeof document !== 'undefined' && document.getElementById('au')) (function(
       (list || []).forEach(function(pl){ if (!pl.id || seen[pl.id]) return; seen[pl.id] = 1; out.push(pl); });
       return out;
     }
+    // Entry self-healing (first screen only): a failed / empty / timed-out first
+    // load retries a few times with spacing before showing unavailable text.
+    // Bridge-only platforms without fm.req do not retry pointlessly.
+    function waitMs(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+    var bridgeMissing = (plat === 'netease' || plat === 'migu') && !Core.hasFm();
+    function retryList(make){
+      var tries = bridgeMissing ? 1 : 3;
+      var delays = [1500, 3500];
+      function attempt(i){
+        if (stale()) return Promise.resolve([]);
+        var p;
+        try { p = make(i); } catch(e){ p = Promise.reject(e); }
+        var timed = Promise.race([Promise.resolve(p), waitMs(15000).then(function(){ throw new Error('timeout'); })]);
+        return timed.then(function(v){
+          var arr = v || [];
+          if (arr.length || i >= tries - 1 || stale()) return arr;
+          return waitMs(delays[Math.min(i, delays.length - 1)]).then(function(){ return attempt(i + 1); });
+        }).catch(function(){
+          if (i >= tries - 1 || stale()) return [];
+          return waitMs(delays[Math.min(i, delays.length - 1)]).then(function(){ return attempt(i + 1); });
+        });
+      }
+      return attempt(0);
+    }
+    function L(fn){ return retryList(fn); }
     if (plat === 'qq'){
       var guessIds = shuffle([62,26,4,28,36,27,3]).slice(0, 3);
-      var guessP = Promise.all(guessIds.map(function(id){ return Core.qqToplist(id, 25).catch(function(){ return []; }); }))
-        .then(function(lists){ return Core.qqSearch('华语流行').then(function(d){ return Core.parseQQSongs(d); }).catch(function(){ return []; }).then(function(extra){ return mergeLists(lists).concat(extra.slice(0, 12)); }); })
+      var guessP = Promise.all(guessIds.map(function(id){ return L(function(){ return Core.qqToplist(id, 25); }); }))
+        .then(function(lists){ return L(function(){ return Core.qqSearch('华语流行').then(function(d){ return Core.parseQQSongs(d); }); }).then(function(extra){ return mergeLists(lists).concat(extra.slice(0, 12)); }); })
         .then(function(list){ if (!stale()) guessList = dedupeSongs(list.filter(function(x){ return !badSong(x); }), 2); })
         .catch(function(){}).then(poolDone);
       var radarIds = shuffle([27,62,36,52]).slice(0, 3);
-      var radarP = Promise.all(radarIds.map(function(id){ return Core.qqToplist(id, 25).catch(function(){ return []; }); }))
-        .then(function(lists){ return Core.qqSearch('华语新歌').then(function(d){ return Core.parseQQSongs(d); }).catch(function(){ return []; }).then(function(extra){ return mergeLists(lists).concat(extra.slice(0, 12)); }); })
+      var radarP = Promise.all(radarIds.map(function(id){ return L(function(){ return Core.qqToplist(id, 25); }); }))
+        .then(function(lists){ return L(function(){ return Core.qqSearch('华语新歌').then(function(d){ return Core.parseQQSongs(d); }); }).then(function(extra){ return mergeLists(lists).concat(extra.slice(0, 12)); }); })
         .then(function(list){ if (!stale()) radarList = dedupeSongs(list.filter(function(x){ return !badSong(x); }), 2); })
         .catch(function(){}).then(poolDone);
-      Promise.all([27,62,28].map(function(id){ return Core.qqToplist(id, 40).catch(function(){ return []; }); })).then(function(lists){
+      Promise.all([27,62,28].map(function(id){ return L(function(){ return Core.qqToplist(id, 40); }); })).then(function(lists){
         if (stale()) return;
         var out = [];
         lists.forEach(function(l, idx){ var arr = l.length > 20 ? l.slice(idx === 0 ? 0 : 5) : l; out.push.apply(out, arr); });
-        recList = dedupeSongs(out.filter(function(x){ return !badSong(x); }), 1);
+        recList = dedupeRec(out.filter(function(x){ return !badSong(x); }));
         recOffset = 0; renderRec(); renderHot();
       }).catch(function(){});
-      Promise.all(shuffle(['流行','热门','华语','情歌','经典']).slice(0, 3).map(function(k){ return Core.qqPlaylistSearch(k).catch(function(){ return []; }); })).then(function(lists){
+      Promise.all(shuffle(['流行','热门','华语','情歌','经典']).slice(0, 3).map(function(k){ return L(function(){ return Core.qqPlaylistSearch(k); }); })).then(function(lists){
         if (stale()) return;
         homePlaylists = dedupePlaylists(mergeLists(lists)).slice(0, 18); plOffset = 0; renderHomePlaylists();
       }).catch(function(){});
-      Core.qqOverview().catch(function(){ return []; }).then(function(boards){
+      L(function(){ return Core.qqOverview(); }).then(function(boards){
         if (stale()) return;
         rankBoards = boards || []; rankOffset = 0; renderRanks();
       });
       return;
     }
     if (plat === 'kuwo'){
-      Promise.all(shuffle(['流行','热门','华语','情歌','经典']).slice(0, 3).map(function(k){ return Core.kuwoPlaylistSearch(k).catch(function(){ return []; }); })).then(function(lists){
+      Promise.all(shuffle(['流行','热门','华语','情歌','经典']).slice(0, 3).map(function(k){ return L(function(){ return Core.kuwoPlaylistSearch(k); }); })).then(function(lists){
         if (stale()) return;
         homePlaylists = dedupePlaylists(mergeLists(lists)).slice(0, 18); plOffset = 0; renderHomePlaylists();
       }).catch(function(){});
-      Core.kuwoOverview().catch(function(){ return []; }).then(function(boards){
+      L(function(){ return Core.kuwoOverview(); }).then(function(boards){
         if (stale()) return;
         rankBoards = boards || []; rankOffset = 0; renderRanks();
         function findId(fallback, names){
@@ -1516,28 +1873,28 @@ if (typeof document !== 'undefined' && document.getElementById('au')) (function(
           return hit ? hit.id : String(fallback);
         }
         var hotId = findId(16, ['热歌']), riseId = findId(93, ['飙升']), newId = findId(17, ['新歌']);
-        Promise.all([Core.kuwoBangDetail(hotId, 30).catch(function(){ return []; }), Core.kuwoBangDetail(riseId, 30).catch(function(){ return []; }), Core.kuwoSearch('华语流行').catch(function(){ return []; })]).then(function(lists){
+        Promise.all([L(function(){ return Core.kuwoBangDetail(hotId, 30); }), L(function(){ return Core.kuwoBangDetail(riseId, 30); }), L(function(){ return Core.kuwoSearch('华语流行'); })]).then(function(lists){
           if (!stale()) guessList = dedupeSongs(mergeLists(lists).filter(function(x){ return !badSong(x); }), 2);
         }).catch(function(){}).then(poolDone);
-        Promise.all([Core.kuwoBangDetail(newId, 30).catch(function(){ return []; }), Core.kuwoBangDetail(hotId, 30).catch(function(){ return []; }), Core.kuwoSearch('华语新歌').catch(function(){ return []; })]).then(function(lists){
+        Promise.all([L(function(){ return Core.kuwoBangDetail(newId, 30); }), L(function(){ return Core.kuwoBangDetail(hotId, 30); }), L(function(){ return Core.kuwoSearch('华语新歌'); })]).then(function(lists){
           if (!stale()) radarList = dedupeSongs(mergeLists(lists).filter(function(x){ return !badSong(x); }), 2);
         }).catch(function(){}).then(poolDone);
-        Promise.all([riseId, newId, hotId].map(function(id){ return Core.kuwoBangDetail(id, 40).catch(function(){ return []; }); })).then(function(lists){
+        Promise.all([riseId, newId, hotId].map(function(id){ return L(function(){ return Core.kuwoBangDetail(id, 40); }); })).then(function(lists){
           if (stale()) return;
           var out = [];
           lists.forEach(function(l, idx){ var arr = l.length > 20 ? l.slice(idx === 0 ? 0 : 5) : l; out.push.apply(out, arr); });
-          recList = dedupeSongs(out.filter(function(x){ return !badSong(x); }), 1);
+          recList = dedupeRec(out.filter(function(x){ return !badSong(x); }));
           recOffset = 0; renderRec(); renderHot();
         }).catch(function(){});
       });
       return;
     }
     if (plat === 'kugou'){
-      Promise.all(shuffle(['流行','热门','华语','情歌','经典']).slice(0, 3).map(function(k){ return Core.kugouPlaylistSearch(k).catch(function(){ return []; }); })).then(function(lists){
+      Promise.all(shuffle(['流行','热门','华语','情歌','经典']).slice(0, 3).map(function(k){ return L(function(){ return Core.kugouPlaylistSearch(k); }); })).then(function(lists){
         if (stale()) return;
         homePlaylists = dedupePlaylists(mergeLists(lists)).slice(0, 18); plOffset = 0; renderHomePlaylists();
       }).catch(function(){});
-      Core.kugouOverview().catch(function(){ return []; }).then(function(boards){
+      L(function(){ return Core.kugouOverview(); }).then(function(boards){
         if (stale()) return;
         rankBoards = boards || []; rankOffset = 0; renderRanks();
         function findId(fallback, names){
@@ -1546,28 +1903,28 @@ if (typeof document !== 'undefined' && document.getElementById('au')) (function(
           return hit ? hit.id : String(fallback);
         }
         var hotId = findId(8888, ['TOP500']), riseId = findId(6666, ['飙升']), newId = findId(74534, ['新歌']);
-        Promise.all([Core.kugouRankDetail(hotId, 30).catch(function(){ return []; }), Core.kugouRankDetail(riseId, 30).catch(function(){ return []; }), Core.search('华语流行').catch(function(){ return []; })]).then(function(lists){
+        Promise.all([L(function(){ return Core.kugouRankDetail(hotId, 30); }), L(function(){ return Core.kugouRankDetail(riseId, 30); }), L(function(){ return Core.search('华语流行'); })]).then(function(lists){
           if (!stale()) guessList = dedupeSongs(mergeLists(lists).filter(function(x){ return !badSong(x); }), 2);
         }).catch(function(){}).then(poolDone);
-        Promise.all([Core.kugouRankDetail(newId, 30).catch(function(){ return []; }), Core.kugouRankDetail(hotId, 30).catch(function(){ return []; }), Core.search('华语新歌').catch(function(){ return []; })]).then(function(lists){
+        Promise.all([L(function(){ return Core.kugouRankDetail(newId, 30); }), L(function(){ return Core.kugouRankDetail(hotId, 30); }), L(function(){ return Core.search('华语新歌'); })]).then(function(lists){
           if (!stale()) radarList = dedupeSongs(mergeLists(lists).filter(function(x){ return !badSong(x); }), 2);
         }).catch(function(){}).then(poolDone);
-        Promise.all([riseId, newId, hotId].map(function(id){ return Core.kugouRankDetail(id, 40).catch(function(){ return []; }); })).then(function(lists){
+        Promise.all([riseId, newId, hotId].map(function(id){ return L(function(){ return Core.kugouRankDetail(id, 40); }); })).then(function(lists){
           if (stale()) return;
           var out = [];
           lists.forEach(function(l, idx){ var arr = l.length > 20 ? l.slice(idx === 0 ? 0 : 5) : l; out.push.apply(out, arr); });
-          recList = dedupeSongs(out.filter(function(x){ return !badSong(x); }), 1);
+          recList = dedupeRec(out.filter(function(x){ return !badSong(x); }));
           recOffset = 0; renderRec(); renderHot();
         }).catch(function(){});
       });
       return;
     }
     if (plat === 'netease'){
-      Promise.all(shuffle(['流行','热门','华语','情歌','经典']).slice(0, 3).map(function(k){ return Core.neteasePlaylistSearch(k).catch(function(){ return []; }); })).then(function(lists){
+      Promise.all(shuffle(['流行','热门','华语','情歌','经典']).slice(0, 3).map(function(k){ return L(function(){ return Core.neteasePlaylistSearch(k); }); })).then(function(lists){
         if (stale()) return;
         homePlaylists = dedupePlaylists(mergeLists(lists)).slice(0, 18); plOffset = 0; renderHomePlaylists();
       }).catch(function(){});
-      Core.neteaseOverview().catch(function(){ return []; }).then(function(boards){
+      L(function(){ return Core.neteaseOverview(); }).then(function(boards){
         if (stale()) return;
         rankBoards = boards || []; rankOffset = 0; renderRanks();
         function findId(fallback, names){
@@ -1576,20 +1933,41 @@ if (typeof document !== 'undefined' && document.getElementById('au')) (function(
           return hit ? hit.id : String(fallback);
         }
         var hotId = findId(3778678, ['热歌']), riseId = findId(19723756, ['飙升']), newId = findId(3779629, ['新歌']);
-        Promise.all([Core.neteaseRankSongs(hotId, 30).catch(function(){ return []; }), Core.neteaseRankSongs(riseId, 30).catch(function(){ return []; }), Core.neteaseSearch('华语流行').catch(function(){ return []; })]).then(function(lists){
+        Promise.all([L(function(){ return Core.neteaseRankSongs(hotId, 30); }), L(function(){ return Core.neteaseRankSongs(riseId, 30); }), L(function(){ return Core.neteaseSearch('华语流行'); })]).then(function(lists){
           if (!stale()) guessList = dedupeSongs(mergeLists(lists).filter(function(x){ return !badSong(x); }), 2);
         }).catch(function(){}).then(poolDone);
-        Promise.all([Core.neteaseRankSongs(newId, 30).catch(function(){ return []; }), Core.neteaseRankSongs(hotId, 30).catch(function(){ return []; }), Core.neteaseSearch('华语新歌').catch(function(){ return []; })]).then(function(lists){
+        Promise.all([L(function(){ return Core.neteaseRankSongs(newId, 30); }), L(function(){ return Core.neteaseRankSongs(hotId, 30); }), L(function(){ return Core.neteaseSearch('华语新歌'); })]).then(function(lists){
           if (!stale()) radarList = dedupeSongs(mergeLists(lists).filter(function(x){ return !badSong(x); }), 2);
         }).catch(function(){}).then(poolDone);
-        Promise.all([riseId, newId, hotId].map(function(id){ return Core.neteaseRankSongs(id, 40).catch(function(){ return []; }); })).then(function(lists){
+        Promise.all([riseId, newId, hotId].map(function(id){ return L(function(){ return Core.neteaseRankSongs(id, 40); }); })).then(function(lists){
           if (stale()) return;
           var out = [];
           lists.forEach(function(l, idx){ var arr = l.length > 20 ? l.slice(idx === 0 ? 0 : 5) : l; out.push.apply(out, arr); });
-          recList = dedupeSongs(out.filter(function(x){ return !badSong(x); }), 1);
+          recList = dedupeRec(out.filter(function(x){ return !badSong(x); }));
           recOffset = 0; renderRec(); renderHot();
         }).catch(function(){});
       });
+      return;
+    }
+    if (plat === 'migu'){
+      Promise.all(shuffle(['流行','热门','华语','情歌','经典']).slice(0, 3).map(function(k){ return L(function(){ return Core.miguPlaylistSearch(k); }); })).then(function(lists){
+        if (stale()) return;
+        homePlaylists = dedupePlaylists(mergeLists(lists)).slice(0, 18); plOffset = 0; renderHomePlaylists();
+      }).catch(function(){});
+      L(function(){ return Core.miguSearch('热门'); }).then(function(list){
+        if (!stale()) guessList = dedupeSongs((list || []).filter(function(x){ return !badSong(x); }), 2);
+      }).catch(function(){}).then(poolDone);
+      L(function(){ return Core.miguSearch('华语流行'); }).then(function(list){
+        if (!stale()) radarList = dedupeSongs((list || []).filter(function(x){ return !badSong(x); }), 2);
+      }).catch(function(){}).then(poolDone);
+      Promise.all(['热门','流行','经典'].map(function(k){ return L(function(){ return Core.miguSearch(k); }); })).then(function(lists){
+        if (stale()) return;
+        var out = [];
+        lists.forEach(function(l, idx){ var arr = (l && l.length > 20) ? l.slice(idx === 0 ? 0 : 5) : (l || []); out.push.apply(out, arr); });
+        recList = dedupeRec(out.filter(function(x){ return !badSong(x); }));
+        recOffset = 0; renderRec(); renderHot();
+      }).catch(function(){});
+      rankBoards = []; rankOffset = 0; renderRanks();
       return;
     }
     homeLoading = false;
@@ -1599,10 +1977,12 @@ if (typeof document !== 'undefined' && document.getElementById('au')) (function(
   function renderRec(){
     renderNowGrid();
     var box = $('recGrid'); if (!box) return; box.innerHTML = '';
-    if (!recList.length){ box.innerHTML = '<div class="empty" style="grid-column:1/-1">' + (homeLoading ? '加载中…' : homeEmptyText('为你推荐')) + '</div>'; return; }
-    var start = recOffset % recList.length;
-    for (var k = 0; k < 6; k++){
-      var idx = (start + k) % recList.length;
+    if (!recList.length){ box.innerHTML = '<div class="empty">' + (homeLoading ? '加载中…' : homeEmptyText('为你推荐')) + '</div>'; return; }
+    var total = Math.min(12, recList.length);
+    var maxStart = Math.max(0, recList.length - total);
+    var start = Math.min(Math.max(0, recOffset || 0), maxStart);
+    for (var k = 0; k < total; k++){
+      var idx = start + k;
       var sg = recList[idx];
       var d = document.createElement('button'); d.className = 'reccard'; d.type = 'button';
       var img = document.createElement('img'); img.src = Core.httpsify(sg.pic || ''); img.alt = ''; img.loading = 'lazy';
@@ -1612,6 +1992,7 @@ if (typeof document !== 'undefined' && document.getElementById('au')) (function(
       (function(song2, ix){ d.onclick = function(){ playFromList(recList, ix); }; })(sg, idx);
       box.appendChild(d);
     }
+    try { box.scrollLeft = 0; } catch(e){}
   }
 
   function resolveCached(song){
@@ -1699,8 +2080,9 @@ if (typeof document !== 'undefined' && document.getElementById('au')) (function(
     lrcLines = []; lrcIdx = -1;
     var box = $('lrcbox'); box.innerHTML = '<div class="lline">歌词加载中…</div>';
     var p;
-    if (song.lrcUrl) p = Core.lyric(song);
-    else if (song.source === 'qq') p = Core.kfjieTencent(song).then(function(){ return Core.lyric(song); }).catch(function(){ return Core.lyricBySearch(song); });
+    if (song.source === 'migu') p = Core.miguLyric(song).then(function(lines){ return lines && lines.length ? lines : Core.lyricBySearch(song); });
+    else if (song.lrcUrl) p = Core.lyric(song);
+    else if (song.source === 'qq') p = Core.qqMeta(song).then(function(){ return song.lrcUrl ? Core.lyric(song) : Core.lyricBySearch(song); }).catch(function(){ return Core.lyricBySearch(song); });
     else p = Core.lyricBySearch(song);
     p.then(function(lines){
       if (curSong() !== song) return;
@@ -2028,13 +2410,36 @@ if (typeof document !== 'undefined' && document.getElementById('au')) (function(
     if (plat === 'netease'){
       var pSong4 = Core.neteaseSearch(kw).catch(function(){ return null; });
       var pPl4 = Core.neteasePlaylistSearch(kw).catch(function(){ return []; });
-      return Promise.all([pSong4, pPl4]).then(function(res){
+      var pSg4 = Core.neteaseArtistSearch(kw).catch(function(){ return []; });
+      var pAl4 = Core.neteaseAlbumSearch(kw).catch(function(){ return []; });
+      return Promise.all([pSong4, pPl4, pSg4, pAl4]).then(function(res){
         if (stale()) return;
         if (res[0] == null){ results = []; toast('搜索失败，检查网络后重试'); }
         else {
           results = res[0] || [];
-          qqSingers = groupSingersFromResults(results);
-          qqAlbums = groupAlbumsFromResults(results);
+          var _sg4 = (res[2] || []).filter(function(g){ return relHit(g.name, kw); });
+          qqSingers = _sg4.length ? _sg4 : groupSingersFromResults(results);
+          var _al4 = (res[3] || []).filter(function(g){ return relHit(g.name, kw) || relHit(g.artist || '', kw); });
+          qqAlbums = _al4.length ? _al4 : groupAlbumsFromResults(results);
+        }
+        searchPlaylists = res[1] || [];
+        renderResults();
+      });
+    }
+    if (plat === 'migu'){
+      var pSong5 = Core.miguSearch(kw).catch(function(){ return null; });
+      var pPl5 = Core.miguPlaylistSearch(kw).catch(function(){ return []; });
+      var pSg5 = Core.miguSingerSearch(kw).catch(function(){ return []; });
+      var pAl5 = Core.miguAlbumSearch(kw).catch(function(){ return []; });
+      return Promise.all([pSong5, pPl5, pSg5, pAl5]).then(function(res){
+        if (stale()) return;
+        if (res[0] == null){ results = []; toast('搜索失败，检查网络后重试'); }
+        else {
+          results = res[0] || [];
+          var _sg5 = (res[2] || []).filter(function(g){ return relHit(g.name, kw); });
+          qqSingers = _sg5.length ? _sg5 : groupSingersFromResults(results);
+          var _al5 = (res[3] || []).filter(function(g){ return relHit(g.name, kw) || relHit(g.artist || '', kw); });
+          qqAlbums = _al5.length ? _al5 : groupAlbumsFromResults(results);
         }
         searchPlaylists = res[1] || [];
         renderResults();
@@ -2176,7 +2581,7 @@ if (typeof document !== 'undefined' && document.getElementById('au')) (function(
   $('segChan').onclick = function(){ tileKind='chan'; tileOffset=0; renderTilesSection(); };
   $('segList').onclick = function(){ tileKind='list'; plOffset=0; renderTilesSection(); };
   $('tileSwap').onclick = function(){ if(tileKind==='list'){ plOffset += 9; renderHomePlaylists(); } else { tileOffset += 6; renderTiles(); } };
-  $('recSwap').onclick = function(){ recOffset += 6; renderRec(); };
+  $('recSwap').onclick = function(){ if (recList.length){ recOffset += 6; if (recOffset >= recList.length) recOffset = 0; renderRec(); } else renderRec(); };
 
   $('go').onclick = function(){ doSearch($('kw').value, 'search'); };
   $('kw').addEventListener('keydown', function(e){
@@ -2266,10 +2671,18 @@ if (typeof document !== 'undefined' && document.getElementById('au')) (function(
   $('btnPlat').onclick = function(e){
     if (e) e.stopPropagation();
     var m = $('platMenu'); if (m) m.hidden = !m.hidden;
+    var mOther = $('platMenu2'); if (mOther) mOther.hidden = true;
+  };
+  var _btnPlat2 = $('btnPlat2');
+  if (_btnPlat2) _btnPlat2.onclick = function(e){
+    if (e) e.stopPropagation();
+    var m2b = $('platMenu2'); if (m2b) m2b.hidden = !m2b.hidden;
+    var mHome = $('platMenu'); if (mHome) mHome.hidden = true;
   };
   document.addEventListener('click', function(e){
-    var w = $('platWrap'); if (!w) return;
-    if (!w.contains(e.target)) $('platMenu').hidden = true;
+    var w = $('platWrap'), w2 = $('platWrap2');
+    if (w && !w.contains(e.target)){ var _pm = $('platMenu'); if (_pm) _pm.hidden = true; }
+    if (w2 && !w2.contains(e.target)){ var _pm2 = $('platMenu2'); if (_pm2) _pm2.hidden = true; }
   });
   Array.prototype.forEach.call(document.querySelectorAll('.plat-item'), function(b){
     b.addEventListener('click', function(e){
