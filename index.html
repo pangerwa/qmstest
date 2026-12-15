@@ -22,6 +22,9 @@ h1{font-size:24px;margin:8px 2px 14px;font-weight:700}
 .view[hidden]{display:none}
 .sect{margin:22px 2px 10px;font-size:18px;font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:10px}
 .sect span{font-size:12px;color:var(--sub);font-weight:400}
+.sect-toggle{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.sect-arrow{font-size:14px;color:var(--sub);transition:transform .15s}
+.sect.closed .sect-arrow{transform:rotate(-90deg)}
 .sectrow{display:flex;align-items:center;gap:8px}
 .swap{color:var(--red);font-size:14px;font-weight:600;border:none;background:transparent;padding:6px 2px}
 .mini-btn{height:28px;padding:0 12px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--sub);font-size:12px}
@@ -174,6 +177,8 @@ body.detail-open.detail-has-song #plDetail{padding-bottom:calc(104px + env(safe-
 #dtTitle{font-size:20px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #dtSub{font-size:12px;color:var(--sub);margin-top:6px}
 #dtPlayAll{margin-top:12px;height:40px;padding:0 18px;border:none;border-radius:20px;background:var(--accent);color:#fff;font-size:14px}
+#dtFav{margin-top:12px;margin-left:8px;height:40px;padding:0 18px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:14px}
+#dtFav.on{color:var(--red);border-color:var(--red)}
 @media (prefers-reduced-motion: reduce){#miniArt.spin{animation:none}}
 </style>
 <style>
@@ -291,11 +296,13 @@ body.detail-open.detail-has-song #plDetail{padding-bottom:calc(104px + env(safe-
 
 <section id="view-lib" class="view" hidden>
 <h1>资料库</h1>
-<div class="sect">喜欢的音乐 <span id="fcount"></span></div>
+<div class="sect sect-toggle" data-sect="fav" role="button" tabindex="0" aria-expanded="true">喜欢的音乐 <span id="fcount"></span><span class="sect-arrow">▾</span></div>
 <div id="favList"><div class="empty">还没喜欢的歌，播放页点「喜欢」就会加进来</div></div>
-<div class="sect">播放队列 <span id="qcount"></span><button id="clearQ" class="mini-btn" type="button">清空队列</button></div>
+<div class="sect sect-toggle" data-sect="fp" role="button" tabindex="0" aria-expanded="true">喜欢的歌单 <span id="fpCount"></span><span class="sect-arrow">▾</span></div>
+<div id="favPlList"><div class="empty">还没喜欢的歌单，打开歌单点「喜欢」就会加进来</div></div>
+<div class="sect sect-toggle" data-sect="q" role="button" tabindex="0" aria-expanded="true">播放队列 <span id="qcount"></span><button id="clearQ" class="mini-btn" type="button">清空队列</button><span class="sect-arrow">▾</span></div>
 <div id="queue"><div class="empty">还没加歌，在搜索结果里点 + 加入队列</div></div>
-<div class="sect">最近播放 <span id="hcount"></span></div>
+<div class="sect sect-toggle" data-sect="h" role="button" tabindex="0" aria-expanded="true">最近播放 <span id="hcount"></span><span class="sect-arrow">▾</span></div>
 <div id="hist"><div class="empty">还没有播放记录</div></div>
 </section>
 
@@ -329,7 +336,7 @@ body.detail-open.detail-has-song #plDetail{padding-bottom:calc(104px + env(safe-
 
 <div id="plDetail" aria-hidden="true">
 <div class="dt-bar"><button id="dtBack" type="button" aria-label="返回">‹</button><span id="dtPlat">QQ音乐</span></div>
-<div class="dt-head"><img id="dtCover" alt=""><div class="dt-meta"><div id="dtTitle">加载中</div><div id="dtSub">正在打开…</div><button id="dtPlayAll" type="button">播放全部</button></div></div>
+<div class="dt-head"><img id="dtCover" alt=""><div class="dt-meta"><div id="dtTitle">加载中</div><div id="dtSub">正在打开…</div><button id="dtPlayAll" type="button">播放全部</button><button id="dtFav" type="button" style="display:none">♡ 喜欢</button></div></div>
 <div id="dtList"><div class="empty">加载中…</div></div>
 </div>
 
@@ -1280,7 +1287,7 @@ var Core = {
     {id:'doubao', name:'溯川听雪', file:'doubao.js'},
     {id:'qixian', name:'栖弦晚风', file:'qixian.js'}
   ],
-  _lxDeclared: {}, _lxInst: {}, _lxLoading: {}, _lxChain: null, _lxSbox: null,
+  _lxDeclared: {}, _lxInst: {}, _lxLoading: {}, _lxChain: null, _lxSbox: null, _lxSlow: {}, lxStartId: null,
   lxDef: function(id){ for (var i=0;i<Core.LX_DEFS.length;i++) if (Core.LX_DEFS[i].id===id) return Core.LX_DEFS[i]; return null; },
   lxPrefsLoad: function(){
     var order = Core.LX_DEFS.map(function(d){ return d.id; }), on = {};
@@ -1305,11 +1312,12 @@ var Core = {
     return p.order.filter(function(id){ return p.on[id] !== false; });
   },
   lxSetEnabled: function(id, enabled){
+    Core._lxSlow = {};
     var p = Core.lxPrefsLoad(); p.on[id] = !!enabled; Core.lxPrefsSave(p.order, p.on);
   },
   lxMoveUp: function(id){
     var p = Core.lxPrefsLoad(), i = p.order.indexOf(id);
-    if (i > 0){ var t = p.order[i-1]; p.order[i-1] = id; p.order[i] = t; Core.lxPrefsSave(p.order, p.on); }
+    if (i > 0){ Core._lxSlow = {}; var t = p.order[i-1]; p.order[i-1] = id; p.order[i] = t; Core.lxPrefsSave(p.order, p.on); }
     return p.order;
   },
   _lxUtf8Enc: function(s){
@@ -1627,7 +1635,7 @@ var Core = {
     return function(){ aborted = true; };
   },
   _lxMakeShim: function(id, raw){
-    var inst = { handler: null };
+    var inst = { handler: null, id: id };
     var shim = {
       EVENT_NAMES: {inited:'inited', request:'request', updateAlert:'updateAlert'},
       on: function(ev, fn){ if (ev === 'request' && typeof fn === 'function') inst.handler = fn; },
@@ -1727,7 +1735,7 @@ var Core = {
     return new Promise(function(resolve){
       if (!inst || !inst.handler){ resolve(null); return; }
       var settled = false;
-      var timer = setTimeout(function(){ if (!settled){ settled=true; resolve(null); } }, 12000);
+      var timer = setTimeout(function(){ if (!settled){ settled=true; try{ Core._lxSlow[inst.id + '|' + lxPlat] = Date.now() + 180000; }catch(e){} resolve(null); } }, 5000);
       var p;
       try { p = inst.handler({action:'musicUrl', source:lxPlat, info:{musicInfo: musicInfo, type: qual}}); }
       catch(e){ clearTimeout(timer); resolve(null); return; }
@@ -1736,7 +1744,7 @@ var Core = {
         var u = null;
         if (typeof v === 'string') u = v;
         else if (v && typeof v === 'object') u = v.url || (v.data && v.data.url) || null;
-        if (u && /^https?:\/\//i.test(String(u))) resolve(Core.httpsify(String(u)));
+        if (u && /^https?:\/\//i.test(String(u))){ try{ delete Core._lxSlow[inst.id + '|' + lxPlat]; }catch(e){} resolve(Core.httpsify(String(u))); }
         else resolve(null);
       }, function(){ if (!settled){ settled=true; clearTimeout(timer); resolve(null); } });
     });
@@ -1748,11 +1756,15 @@ var Core = {
     if (!lxPlat) return Promise.resolve(null);
     var qmap = {standard:'128k', exhigh:'320k', lossless:'flac'};
     var qual = qmap[level] || '320k';
+    if (Core.lxStartId === '__orig__') return Promise.resolve(null);
     var ids = Core.lxEnabledIds();
+    var _si = ids.indexOf(Core.lxStartId);
+    if (_si > 0) ids = ids.slice(_si).concat(ids.slice(0, _si));
     var info = Core.lxMusicInfo(song, lxPlat);
     function step(idx){
       if (idx >= ids.length) return Promise.resolve(null);
       var id = ids[idx];
+      try { if (Core._lxSlow[id + '|' + lxPlat] > Date.now()) return step(idx+1); } catch(e){}
       var declared = Core._lxDeclared[id];
       if (Array.isArray(declared) && declared.length && declared.indexOf(lxPlat) < 0) return step(idx+1);
       return Core.lxEnsure(id).then(function(inst){
@@ -1935,7 +1947,7 @@ if (typeof document !== 'undefined' && document.getElementById('au')) (function(
   var au = $('au');
   var QMAP = {standard:'流畅 128k', exhigh:'高清 320k', lossless:'无损 FLAC'};
   var QSHORT = {standard:'流畅', exhigh:'高清', lossless:'无损'};
-  var queue = [], cur = -1, results = [], recList = [], hist = [], favs = [];
+  var queue = [], cur = -1, results = [], recList = [], hist = [], favs = [], favPls = [];
   var quality = 'exhigh', playMode = 'list';
   var resolvedCache = {}, lrcLines = [], lrcIdx = -1, seeking = false;
   var intentPlaying = false, swapping = false, resolving = false;
@@ -1957,6 +1969,8 @@ if (typeof document !== 'undefined' && document.getElementById('au')) (function(
     if (savedH && savedH.length) hist = savedH;
     var savedF = JSON.parse(localStorage.getItem('wh_fav') || 'null');
     if (savedF && savedF.length) favs = savedF;
+    var savedFP = JSON.parse(localStorage.getItem('wh_fav_pls') || 'null');
+    if (savedFP && savedFP.length) favPls = savedFP;
     var savedQl = localStorage.getItem('wh_quality') || '';
     if (QMAP[savedQl]) quality = savedQl;
     var savedM = localStorage.getItem('wh_mode') || '';
@@ -1972,6 +1986,9 @@ if (typeof document !== 'undefined' && document.getElementById('au')) (function(
   function saveQ(){ try{ localStorage.setItem('wh_queue', JSON.stringify({songs: queue, cur: cur})); }catch(e){} }
   function saveH(){ try{ localStorage.setItem('wh_hist', JSON.stringify(hist)); }catch(e){} }
   function saveF(){ try{ localStorage.setItem('wh_fav', JSON.stringify(favs)); }catch(e){} }
+  function saveFavPls(){ try{ localStorage.setItem('wh_fav_pls', JSON.stringify(favPls)); }catch(e){} }
+  function plKeyOf(pl){ return pl ? ((pl.source || '') + '|' + String(pl.id || '')) : ''; }
+  function isFavPl(pl){ if(!pl || !pl.id) return false; var k = plKeyOf(pl); for(var i=0;i<favPls.length;i++) if(plKeyOf(favPls[i])===k) return true; return false; }
   function curSong(){ return cur >= 0 && cur < queue.length ? queue[cur] : null; }
   function isFav(song){ if(!song) return false; var k=keyOf(song); for(var i=0;i<favs.length;i++) if(keyOf(favs[i])===k) return true; return false; }
   function addHist(song){
@@ -1984,6 +2001,21 @@ if (typeof document !== 'undefined' && document.getElementById('au')) (function(
     if(isFav(song)){ favs = favs.filter(function(s){return keyOf(s)!==keyOf(song);}); toast('已取消喜欢：'+song.title); }
     else { favs.unshift(song); toast('已喜欢：'+song.title); }
     saveF(); renderFavs(); syncFavUI();
+  }
+  function toggleFavPl(pl){
+    var t = pl || detailMeta;
+    if(!t || !t.id) return;
+    var nm = t.name || (detailMeta === t ? $('dtTitle').textContent : '') || '歌单';
+    if(isFavPl(t)){ favPls = favPls.filter(function(x){ return plKeyOf(x) !== plKeyOf(t); }); toast('已取消喜欢歌单：' + nm); }
+    else { favPls.unshift({type:'playlist', source:t.source || '', id:String(t.id), name:nm, cover:t.cover || t.pic || '', songnum:t.songnum || ''}); toast('已喜欢歌单：' + nm); }
+    saveFavPls(); renderFavPls(); syncDtFav();
+  }
+  function syncDtFav(){
+    var b = $('dtFav'); if(!b) return;
+    var m = detailMeta;
+    var show = !!(m && m.type === 'playlist' && m.id);
+    b.style.display = show ? '' : 'none';
+    if(show){ var on = isFavPl(m); b.classList.toggle('on', on); b.textContent = on ? '♥ 已喜欢' : '♡ 喜欢'; }
   }
 
   function rowEl(song, idx, list, mode){
@@ -2054,7 +2086,7 @@ if (typeof document !== 'undefined' && document.getElementById('au')) (function(
         m.appendChild(t); m.appendChild(ss);
         var ch = document.createElement('span'); ch.className = 'chev'; ch.textContent = '›';
         b.appendChild(img); b.appendChild(m); b.appendChild(ch);
-        b.onclick = function(){ openDetail({type:'playlist', source:sp, id:pl.id, name:pl.name, cover:pl.cover || pl.pic || ''}); };
+        b.onclick = function(){ openDetail({type:'playlist', source:sp, id:pl.id, name:pl.name, cover:pl.cover || pl.pic || '', songnum:pl.songnum || ''}); };
         box.appendChild(b);
       });
       return;
@@ -2271,6 +2303,27 @@ if (typeof document !== 'undefined' && document.getElementById('au')) (function(
     if (!favs.length){ box.innerHTML = '<div class="empty">还没喜欢的歌，播放页点「喜欢」就会加进来</div>'; return; }
     favs.forEach(function(s, i){ box.appendChild(rowEl(s, i, favs, 'fav')); });
   }
+  function renderFavPls(){
+    var box = $('favPlList'); if(!box) return; box.innerHTML = '';
+    var c = $('fpCount'); if(c) c.textContent = favPls.length ? favPls.length + ' 个' : '';
+    if(!favPls.length){ box.innerHTML = '<div class="empty">还没喜欢的歌单，打开歌单点「喜欢」就会加进来</div>'; return; }
+    favPls.forEach(function(pl){
+      var d = document.createElement('div'); d.className = 'row';
+      var img = document.createElement('img'); img.src = Core.httpsify(pl.cover || ''); img.alt = ''; img.loading = 'lazy';
+      var meta = document.createElement('div'); meta.className = 'meta';
+      var tt = document.createElement('div'); tt.className = 't'; tt.textContent = pl.name || '歌单';
+      var ss = document.createElement('div'); ss.className = 's';
+      var sn = pl.songnum ? (String(pl.songnum).indexOf('首') >= 0 ? String(pl.songnum) : pl.songnum + ' 首') : '';
+      ss.textContent = [platInfo(pl.source).name, sn].filter(function(x){ return !!x; }).join(' · ');
+      meta.appendChild(tt); meta.appendChild(ss);
+      var fv = document.createElement('button'); fv.className = 'favbtn on'; fv.type = 'button'; fv.textContent = '♥'; fv.setAttribute('aria-label', '取消喜欢歌单');
+      fv.onclick = function(ev){ ev.stopPropagation(); toggleFavPl(pl); };
+      var ch = document.createElement('button'); ch.className = 'qbtn'; ch.type = 'button'; ch.textContent = '›'; ch.setAttribute('aria-label', '打开歌单');
+      d.appendChild(img); d.appendChild(meta); d.appendChild(fv); d.appendChild(ch);
+      d.onclick = function(){ openDetail({type:'playlist', source:pl.source, id:pl.id, name:pl.name, cover:pl.cover || '', songnum:pl.songnum || ''}); };
+      box.appendChild(d);
+    });
+  }
   function renderNowGrid(){
     var host = $('nowGrid'); if (!host) return; host.innerHTML = '';
     function card(song, badge, badgeCls, list, idx){
@@ -2352,7 +2405,7 @@ if (typeof document !== 'undefined' && document.getElementById('au')) (function(
       var tt = document.createElement('div'); tt.className = 'rt'; tt.textContent = pl.name;
       var ss = document.createElement('div'); ss.className = 'rs'; ss.textContent = platInfo(pl.source || platform).short + ' · ' + (pl.songnum ? pl.songnum + ' 首' : '歌单');
       b.appendChild(img); b.appendChild(tt); b.appendChild(ss);
-      (function(pl2){ b.onclick = function(){ openDetail({type:'playlist', source:pl2.source || platform, id:pl2.id, name:pl2.name, cover:pl2.cover || pl2.pic || ''}); }; })(pl);
+      (function(pl2){ b.onclick = function(){ openDetail({type:'playlist', source:pl2.source || platform, id:pl2.id, name:pl2.name, cover:pl2.cover || pl2.pic || '', songnum:pl2.songnum || ''}); }; })(pl);
       host.appendChild(b);
     }
   }
@@ -2408,13 +2461,15 @@ if (typeof document !== 'undefined' && document.getElementById('au')) (function(
     $('dtCover').src = Core.httpsify(meta.cover || '');
     $('dtTitle').textContent = meta.name || '详情';
     $('dtSub').textContent = '加载中…';
+    syncDtFav();
     $('dtList').innerHTML = '<div class="empty">加载中…</div>';
     try{ history.pushState({detail:1}, ''); detailHistory = true; detailClosing = false; }catch(e){}
     detailFetch(meta).then(function(d){
       if (detailMeta !== meta) return;
       detailSongs = (d && d.songs) || [];
-      if (d && d.name) $('dtTitle').textContent = d.name;
-      if (d && (d.cover || d.pic)) $('dtCover').src = Core.httpsify(d.cover || d.pic);
+      if (d && d.name){ $('dtTitle').textContent = d.name; detailMeta.name = d.name; }
+      if (d && (d.cover || d.pic)){ $('dtCover').src = Core.httpsify(d.cover || d.pic); detailMeta.cover = d.cover || d.pic; }
+      syncDtFav();
       $('dtSub').textContent = platInfo(meta.source).name + ' · ' + detailSongs.length + ' 首' + (d && d.intro ? ' · ' + d.intro : '');
       renderDetailList();
     }).catch(function(){
@@ -2657,7 +2712,7 @@ if (typeof document !== 'undefined' && document.getElementById('au')) (function(
   }
 
   function resolveCached(song){
-    var key = keyOf(song) + '|' + quality + '|' + Core.prefer();
+    var key = keyOf(song) + '|' + quality + '|' + Core.prefer() + '|' + (Core.lxStartId || '');
     if (resolvedCache[key]) return Promise.resolve(resolvedCache[key]);
     return Core.resolve(song, quality).then(function(u){ resolvedCache[key] = u; return u; });
   }
@@ -2962,7 +3017,7 @@ if (typeof document !== 'undefined' && document.getElementById('au')) (function(
     ['home','lib','search','set'].forEach(function(v){
       $('view-' + v).hidden = (v !== name);
     });
-    if (name === 'lib'){ renderQueue(); renderHist(); renderFavs(); }
+    if (name === 'lib'){ renderQueue(); renderHist(); renderFavs(); renderFavPls(); }
     if (name === 'home'){ renderNowGrid(); }
     if (name === 'set'){ lxRenderList(); lxDetectAll(false); }
     try{ var ms = $('mainScroll'); if (ms) ms.scrollTop = 0; window.scrollTo(0, 0); }catch(e){}
@@ -3429,15 +3484,54 @@ if (typeof document !== 'undefined' && document.getElementById('au')) (function(
   };
   $('npMore').onclick = function(){
     var s = curSong();
-    var src = (s && s.source) || platform;
-    if (src !== 'kugou'){
-      toast('当前平台：' + platInfo(src).name + '，解析线路固定');
-      return;
+    if (!s){ toast('先播一首歌'); return; }
+    var platMap2 = {qq:'tx', netease:'wy', kuwo:'kw', kugou:'kg', migu:'mg'};
+    var lxPlat2 = platMap2[s.source || platform];
+    var stops = [];
+    Core.lxEnabledIds().forEach(function(id){
+      var d = Core._lxDeclared[id];
+      if (lxPlat2 && Array.isArray(d) && d.length && d.indexOf(lxPlat2) < 0) return;
+      stops.push(id);
+    });
+    stops.push('__orig__');
+    var curStop = Core.lxStartId || stops[0];
+    var ci = stops.indexOf(curStop);
+    if (ci < 0) ci = -1;
+    var nxt = stops[(ci + 1) % stops.length];
+    Core.lxStartId = nxt;
+    try { delete Core._lxSlow[nxt + '|' + lxPlat2]; } catch(e){}
+    var ndef = Core.lxDef(nxt);
+    toast(nxt === '__orig__' ? '切源：回到原解析线路，自动续播' : '切源：优先' + (ndef ? ndef.name : nxt) + '，自动续播');
+    resolvedCache = {};
+    var pos = au.currentTime || 0;
+    var want = intentPlaying || (!au.paused && !au.ended);
+    swapping = true; resolving = true;
+    syncPlaybackUI();
+    function tryResume2(){
+      if(!want) return;
+      if(curSong() !== s) return;
+      if(!au.paused) return;
+      var p2 = au.play(); if(p2 && p2.catch) p2.catch(function(){});
     }
-    var p = (Core.prefer() === 'xinghai') ? 'kfjie' : 'xinghai';
-    setSource(p);
-  };
-  $('clearQ').onclick = function(){
+    resolveCached(s).then(function(url){
+      if (curSong() !== s){ swapping=false; resolving=false; syncPlaybackUI(); return; }
+      function onMeta2(){
+        au.removeEventListener('canplay', onCan2);
+        if (pos > 0 && isFinite(au.duration)){ try{ au.currentTime = pos; }catch(e){} }
+        swapping = false; resolving = false;
+        tryResume2();
+        updateProgress(); syncPlaybackUI();
+      }
+      function onCan2(){ tryResume2(); }
+      au.addEventListener('loadedmetadata', onMeta2);
+      au.addEventListener('canplay', onCan2);
+      au.src = url;
+      tryResume2();
+      setTimeout(tryResume2, 300);
+      setTimeout(tryResume2, 900);
+      setTimeout(function(){ if(swapping){ swapping=false; resolving=false; if(want && au.paused){ var p3=au.play(); if(p3&&p3.catch)p3.catch(function(){}); } syncPlaybackUI(); } }, 1800);
+    }).catch(function(){ swapping=false; resolving=false; syncPlaybackUI(); toast('切源直链没取到，继续当前播放'); });
+  };  $('clearQ').onclick = function(){
     queue = []; cur = -1;
     au.pause(); intentPlaying=false; resolving=false; au.removeAttribute('src');
     saveQ(); renderQueue(); syncPlaybackUI(); updateProgress();
@@ -3492,6 +3586,7 @@ if (typeof document !== 'undefined' && document.getElementById('au')) (function(
   $('rankSwap').onclick = function(){ if (rankBoards.length){ rankOffset = (rankOffset + 9) % rankBoards.length; renderRanks(); } };
   $('dtBack').onclick = function(){ closeDetailUI(false); };
   $('dtPlayAll').onclick = function(){ if (detailSongs.length) playFromList(detailSongs, 0); else toast('还没有歌曲'); };
+  $('dtFav').onclick = function(){ toggleFavPl(detailMeta); };
   bindCoverSwipe($('npCoverWrap'));
   bindCoverSwipe($('npLyPrevWrap'));
   bindNpDrag(document.querySelector('.np-grab'), true);
@@ -3508,6 +3603,31 @@ if (typeof document !== 'undefined' && document.getElementById('au')) (function(
   renderQueue();
   renderHist();
   renderFavs();
+  renderFavPls();
+  var libCollapsed = {};
+  try { libCollapsed = JSON.parse(localStorage.getItem('wh_lib_collapsed') || '{}') || {}; } catch(e){ libCollapsed = {}; }
+  var sectLists = {fav:'favList', fp:'favPlList', q:'queue', h:'hist'};
+  function applySect(key){
+    var head = document.querySelector('[data-sect="' + key + '"]');
+    var box = $(sectLists[key]);
+    if (!head || !box) return;
+    var closed = !!libCollapsed[key];
+    head.classList.toggle('closed', closed);
+    box.hidden = closed;
+    head.setAttribute('aria-expanded', closed ? 'false' : 'true');
+  }
+  function toggleSect(key){
+    libCollapsed[key] = !libCollapsed[key];
+    try { localStorage.setItem('wh_lib_collapsed', JSON.stringify(libCollapsed)); } catch(e){}
+    applySect(key);
+  }
+  document.querySelectorAll('[data-sect]').forEach(function(h){
+    h.addEventListener('click', function(e){
+      if (e.target && e.target.closest && e.target.closest('#clearQ')) return;
+      toggleSect(h.getAttribute('data-sect'));
+    });
+  });
+  Object.keys(sectLists).forEach(applySect);
   syncQualityUI();
   syncSrcUI();
   lxRenderList();
