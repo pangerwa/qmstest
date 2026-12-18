@@ -980,7 +980,7 @@ async function suyinKuwoGetUrl(songInfo, quality) {
   let lastError = null;
   for (const item of keywords) {
     try {
-      const url = await suyinKuwoSearch(item.keyword, br, item.strict ? songInfo : null);
+      let url = await suyinKuwoSearch(item.keyword, br, item.strict ? songInfo : null);
       if (url) {
         // v11.9 P0：解析出的酷我CDN链接必须Range可播，否则视为签名过期死链(410)，不缓存、不计成功，继续下一源
         if (!await isAudioPlayable(url, 2500)) {

@@ -543,7 +543,8 @@ var Core = {
         _hdrs['User-Agent'] = 'Mozilla/5.0 (Linux; Android 16; PJZ110) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36';
         if (!_hdrs['Referer'] && !_hdrs['referer']) _hdrs['Referer'] = 'https://music.163.com/';
       }
-      var o = {method:(opts && opts.method) || 'GET', headers:_hdrs, timeout:(opts && opts.timeout) || 15000, responseType:(opts && opts.responseType) || 'text'};
+      var _to = (opts && opts.timeout) || 15000; if (_to > 120) _to = Math.ceil(_to / 1000); _to = Math.max(1, Math.min(60, _to));
+      var o = {method:(opts && opts.method) || 'GET', headers:_hdrs, timeout:_to, responseType:(opts && opts.responseType) || 'text'};
       if (opts && opts.body != null) o.body = opts.body;
       return Promise.resolve(window.fm.req(url, o)).then(function(x){
         if (x == null) return null;
@@ -1280,12 +1281,12 @@ var Core = {
     return kugouChain();
   },
   LX_DEFS: [
-    {id:'fish', name:'鱼声浮波', file:'fish.js'},
-    {id:'changqing', name:'淡月疏星', file:'changqing.js'},
     {id:'xinghai', name:'星海听涛', file:'xinghai.js'},
+    {id:'qixian', name:'栖弦晚风', file:'qixian.js'},
     {id:'jiexiang', name:'杰岸听风', file:'jiexiang.js'},
     {id:'doubao', name:'溯川听雪', file:'doubao.js'},
-    {id:'qixian', name:'栖弦晚风', file:'qixian.js'}
+    {id:'fish', name:'鱼声浮波', file:'fish.js'},
+    {id:'changqing', name:'淡月疏星', file:'changqing.js'}
   ],
   _lxDeclared: {}, _lxInst: {}, _lxLoading: {}, _lxChain: null, _lxSbox: null, _lxSlow: {}, lxStartId: null,
   lxDef: function(id){ for (var i=0;i<Core.LX_DEFS.length;i++) if (Core.LX_DEFS[i].id===id) return Core.LX_DEFS[i]; return null; },
@@ -1300,11 +1301,12 @@ var Core = {
         order = ord;
       }
       if (raw && raw.on && typeof raw.on==='object') on = raw.on;
+      if (raw && !raw._v2){ var _seen2 = {}; var _ord2 = []; Core.LX_DEFS.forEach(function(d){ _seen2[d.id]=1; _ord2.push(d.id); }); order = _ord2; }
     } catch(e){}
     return {order: order, on: on};
   },
   lxPrefsSave: function(order, on){
-    try { localStorage.setItem('wh_lx_sources', JSON.stringify({order: order, on: on})); } catch(e){}
+    try { localStorage.setItem('wh_lx_sources', JSON.stringify({order: order, on: on, _v2: 1})); } catch(e){}
   },
   lxOrderIds: function(){ return Core.lxPrefsLoad().order; },
   lxEnabledIds: function(){
@@ -1574,10 +1576,11 @@ var Core = {
     }
     var timeout = opts.timeout > 0 ? opts.timeout : 15000;
     if (Core.hasFm && Core.hasFm()){
-      var fo = {method: method, headers: headers, timeout: timeout, responseType: opts.responseType || opts.response_type || 'text'};
+      var fo = {method: method, headers: headers, timeout: Math.max(1, Math.min(60, Math.ceil(timeout / 1000))), responseType: opts.responseType || opts.response_type || 'text'};
       if (body != null) fo.body = body;
       return Promise.resolve(window.fm.req(url, fo)).then(function(x){
-        if (x == null) throw new Error('fm null');
+        if (x == null || x === '') throw new Error('fm null');
+        if (fo.responseType === 'arraybuffer' && typeof x === 'object' && !(x instanceof ArrayBuffer) && Object.keys(x).length === 0) throw new Error('fm arraybuffer unsupported');
         var status = 200, respHeaders = {}, respBody = '', respUrl = url;
         if (typeof x === 'object'){
           status = x.statusCode || x.status || x.code || 200;
@@ -1731,6 +1734,22 @@ var Core = {
       source: lxPlat
     };
   },
+  _lxProbe: function(u){
+    // Light liveness check on a returned URL: reject only on a definite HTTP
+    // error status (dead php endpoints / stale signed links). Any inconclusive
+    // outcome (CORS, network, timeout) accepts, so working sources never regress.
+    if (typeof fetch !== 'function') return Promise.resolve(true);
+    var ctl = null, timer = null;
+    try { if (typeof AbortController !== 'undefined') ctl = new AbortController(); } catch(e){}
+    if (ctl) timer = setTimeout(function(){ try{ ctl.abort(); }catch(e){} }, 2500);
+    var fo = {headers: {Range: 'bytes=0-0'}};
+    if (ctl) fo.signal = ctl.signal;
+    return Promise.resolve().then(function(){ return fetch(u, fo); }).then(function(r){
+      if (timer) clearTimeout(timer);
+      try { if (r && r.body && r.body.cancel) r.body.cancel(); } catch(e){}
+      return !(r && r.status >= 400);
+    }).catch(function(){ if (timer) clearTimeout(timer); return true; });
+  },
   _lxCall: function(inst, lxPlat, musicInfo, qual){
     return new Promise(function(resolve){
       if (!inst || !inst.handler){ resolve(null); return; }
@@ -1740,12 +1759,18 @@ var Core = {
       try { p = inst.handler({action:'musicUrl', source:lxPlat, info:{musicInfo: musicInfo, type: qual}}); }
       catch(e){ clearTimeout(timer); resolve(null); return; }
       Promise.resolve(p).then(function(v){
-        if (settled) return; settled = true; clearTimeout(timer);
+        if (settled) return;
         var u = null;
         if (typeof v === 'string') u = v;
         else if (v && typeof v === 'object') u = v.url || (v.data && v.data.url) || null;
-        if (u && /^https?:\/\//i.test(String(u))){ try{ delete Core._lxSlow[inst.id + '|' + lxPlat]; }catch(e){} resolve(Core.httpsify(String(u))); }
-        else resolve(null);
+        if (u && /^https?:\/\//i.test(String(u))){
+          var uu = Core.httpsify(String(u));
+          Core._lxProbe(uu).then(function(ok){
+            if (settled) return; settled = true; clearTimeout(timer);
+            if (ok){ try{ delete Core._lxSlow[inst.id + '|' + lxPlat]; }catch(e){} resolve(uu); }
+            else resolve(null);
+          }, function(){ if (!settled){ settled=true; clearTimeout(timer); resolve(uu); } });
+        } else { settled = true; clearTimeout(timer); resolve(null); }
       }, function(){ if (!settled){ settled=true; clearTimeout(timer); resolve(null); } });
     });
   },
